@@ -25,6 +25,28 @@ This project can be compared to:
 - Optional: `ufw` and root privileges if the panel should open/close route ports automatically
 - Optional: SMTP server, Cloudflare Turnstile, ipinfo.io token and Discord webhook
 
+## Hosting recommendations
+
+Hosts that work well:
+
+- [OVHcloud](https://www.ovhcloud.com/) — reliable default choice.
+- [Frantech](https://frantech.ca/) — works fine as an alternative if you do not want to do OVH kyc (Know Your Customer). It has a mixed reputation because of abuse reports, and some IP ranges can be blocked by certain ISPs, but overall it works well.
+
+Hosts to avoid:
+
+- [Play2Go](https://play2go.cloud/) — the Germany VPS worked at first, but it randomly broke and was not stable.
+
+## Proxy providers
+
+Good tier:
+
+- [Vital Data](https://www.vital-data.io/)
+- [Evomi](https://evomi.com/)
+
+Mid tier:
+
+- [OP.WTF](https://op.wtf/) — slower and sometimes unreliable (last tested around 4 months ago). It is a reseller of [ProxyRise](https://proxyrise.com/). OP.WTF was also found advertising in a botnet/C2 channel.
+
 ## Installation
 
 ```bash
