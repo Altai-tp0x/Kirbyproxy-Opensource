@@ -46,6 +46,7 @@ Good tier:
 Mid tier:
 
 - [OP.WTF](https://op.wtf/) — slower and sometimes unreliable (last tested around 4 months ago). It is a reseller of [ProxyRise](https://proxyrise.com/). OP.WTF was also found advertising in a botnet/C2 channel.
+- [ProxyRise](https://proxyrise.com/) — listed in the mid tier based on the same provider relationship noted above.
 
 ## Installation
 
