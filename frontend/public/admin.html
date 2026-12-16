@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenSource Proxy · Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:      #09090b;
+  --bg2:     #121214;
+  --bg3:     #18181b;
+  --accent:  #2563eb;
+  --accent2: #60a5fa;
+  --green:   #10b981;
+  --red:     #f87171;
+  --yellow:  #f59e0b;
+  --purple:  #60a5fa;
+  --text:    #fafafa;
+  --muted:   #a1a1aa;
+  --border:  #27272a;
+  --border2: #3f3f46;
+}
+html, body { height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ── AUTH GATE ── */
+#auth-gate {
+  display: none;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 0;
+}
+.auth-card {
+  width: 380px;
+  max-width: calc(100vw - 40px);
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  padding: 36px 32px;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.6);
+}
+.auth-logo {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px; font-weight: 500; margin-bottom: 3px;
+}
+.auth-logo em { color: var(--accent2); font-style: normal; }
+.auth-sub {
+  font-size: 11px; color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.04em; margin-bottom: 28px;
+}
+.auth-sub span {
+  color: var(--red);
+  font-weight: 500;
+}
+.auth-field { margin-bottom: 14px; }
+.auth-field label {
+  display: block;
+  font-size: 11px; font-weight: 500; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px;
+}
+.auth-field input {
+  width: 100%;
+  background: var(--bg3); border: 1px solid var(--border2);
+  color: var(--text); padding: 9px 12px;
+  font-family: 'Inter', sans-serif; font-size: 13px;
+  border-radius: 6px; outline: none;
+  transition: border-color 0.15s;
+}
+.auth-field input:focus { border-color: var(--accent); }
+.auth-field input.err { border-color: var(--red); }
+.auth-err {
+  font-size: 12px; color: var(--red);
+  margin-bottom: 12px; display: none;
+  padding: 8px 10px;
+  background: rgba(248,113,113,0.08);
+  border: 1px solid rgba(248,113,113,0.2);
+  border-radius: 5px;
+}
+.auth-btn {
+  width: 100%; background: var(--accent); color: #fff;
+  border: none; font-family: 'Inter', sans-serif; font-size: 13px;
+  font-weight: 600; padding: 10px; border-radius: 6px; cursor: pointer;
+  transition: background 0.15s; margin-top: 4px;
+}
+.auth-btn:hover { background: #3b82f6; }
+.auth-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.auth-hint {
+  text-align: center; margin-top: 16px;
+  font-size: 11px; color: var(--muted);
+}
+.auth-hint a { color: var(--accent2); text-decoration: none; }
+.auth-hint a:hover { text-decoration: underline; }
+
+/* ── TOPBAR ── */
+.topbar {
+  height: 54px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 32px;
+  position: sticky; top: 0; z-index: 100;
+}
+.topbar-logo {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px; font-weight: 500; color: var(--text);
+  display: flex; align-items: center; gap: 0;
+}
+.topbar-logo em { color: var(--accent2); font-style: normal; }
+.topbar-logo .sep { color: var(--border2); margin: 0 8px; }
+.topbar-logo .breadcrumb { color: var(--red); font-size: 12px; }
+.topbar-right { display: flex; align-items: center; gap: 8px; }
+.topbar-user { font-size: 12px; color: var(--muted); margin-right: 8px; }
+.topbar-user strong { color: var(--text); font-weight: 500; }
+
+.tbtn {
+  padding: 5px 12px; font-size: 12px; font-weight: 500;
+  font-family: 'Inter', sans-serif;
+  background: var(--bg3); color: var(--muted);
+  border: 1px solid var(--border2);
+  border-radius: 5px; cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.tbtn:hover { color: var(--text); border-color: #52525b; }
+.tbtn-accent { background: rgba(37,99,235,0.1); color: var(--accent2); border-color: rgba(37,99,235,0.2); }
+.tbtn-accent:hover { background: rgba(37,99,235,0.15); }
+.tbtn-red:hover { color: var(--red); border-color: rgba(248,113,113,0.3); }
+
+/* ── LAYOUT ── */
+#admin-page { display: none; }
+.content { max-width: 1400px; margin: 0 auto; padding: 36px 32px; }
+
+/* ── TABS ── */
+.tabs {
+  display: flex; gap: 2px; margin-bottom: 28px;
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 4px; width: fit-content;
+}
+.tab {
+  padding: 7px 18px; font-size: 12px; font-weight: 500;
+  color: var(--muted); background: none; border: none;
+  border-radius: 5px; cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  transition: all 0.15s;
+}
+.tab:hover { color: var(--text); }
+.tab.active {
+  background: var(--bg3); color: var(--text);
+  border: 1px solid var(--border2);
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ── STAT CARDS ── */
+.stats-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px; margin-bottom: 28px;
+}
+.stat-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 18px 20px;
+  position: relative; overflow: hidden;
+}
+.stat-card::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 2px;
+}
+.stat-card.c-blue::before   { background: var(--accent); }
+.stat-card.c-green::before  { background: var(--green); }
+.stat-card.c-yellow::before { background: var(--yellow); }
+.stat-card.c-purple::before { background: var(--purple); }
+.stat-card.c-red::before    { background: var(--red); }
+.stat-label {
+  font-size: 10px; font-weight: 500; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px;
+}
+.stat-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 28px; font-weight: 500; color: #fff; line-height: 1;
+}
+.stat-sub {
+  font-size: 11px; color: var(--muted); margin-top: 5px;
+}
+
+/* ── DB OVERVIEW ── */
+.db-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 28px; }
+@media (max-width: 900px) { .db-grid { grid-template-columns: 1fr; } }
+
+@media (max-width: 720px) {
+  .topbar { padding: 0 16px; height: 50px; }
+  .topbar-user { display: none; }
+  .content { padding: 24px 16px; }
+  .tabs { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .tab { white-space: nowrap; }
+  .stats-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .modal { padding: 20px; }
+  .search-bar { width: 100%; }
+  .log-line { flex-wrap: wrap; gap: 4px 14px; }
+  .toast { left: 16px; right: 16px; max-width: none; }
+}
+
+.db-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 18px 20px;
+}
+.db-card-title {
+  font-size: 11px; font-weight: 600; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.08em;
+  margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+}
+.db-card-title .dot {
+  width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0;
+}
+.db-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 0; border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.db-row:last-child { border-bottom: none; }
+.db-row-label { color: var(--muted); }
+.db-row-val {
+  font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  color: var(--text); font-weight: 500;
+}
+.db-row-val.green { color: var(--green); }
+.db-row-val.yellow { color: var(--yellow); }
+.db-row-val.red { color: var(--red); }
+.db-row-val.blue { color: var(--accent2); }
+
+/* ── SECTION ── */
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px;
+}
+.section-title {
+  font-size: 13px; font-weight: 600; color: var(--text);
+  display: flex; align-items: center; gap: 8px;
+}
+.section-title .count-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; color: var(--muted); font-weight: 400;
+}
+
+/* ── TABLE ── */
+.table-wrap { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 28px; }
+.table-scroll { overflow-x: auto; }
+.data-table { width: 100%; border-collapse: collapse; min-width: 700px; }
+.data-table thead tr { background: var(--bg2); }
+.data-table th {
+  text-align: left; padding: 10px 14px;
+  font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--muted); font-weight: 500; white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+}
+.data-table th:last-child { text-align: right; }
+.data-table tbody tr {
+  border-bottom: 1px solid var(--border);
+  transition: background 0.1s;
+}
+.data-table tbody tr:last-child { border-bottom: none; }
+.data-table tbody tr:hover { background: rgba(255,255,255,0.015); }
+.data-table td { padding: 10px 14px; vertical-align: middle; white-space: nowrap; }
+.data-table td:last-child { text-align: right; }
+
+/* ── BADGES ── */
+.badge {
+  display: inline-block; font-size: 10px; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 2px 7px; border-radius: 4px; border: 1px solid;
+  white-space: nowrap; font-family: 'Inter', sans-serif;
+}
+.badge-green  { color: var(--green);  border-color: rgba(16,185,129,0.3);  background: rgba(16,185,129,0.08); }
+.badge-yellow { color: var(--yellow); border-color: rgba(245,158,11,0.3); background: rgba(245,158,11,0.08); }
+.badge-purple { color: var(--purple); border-color: rgba(96,165,250,0.3); background: rgba(96,165,250,0.08); }
+.badge-blue   { color: var(--accent2); border-color: rgba(37,99,235,0.3); background: rgba(37,99,235,0.08); }
+.badge-red    { color: var(--red); border-color: rgba(248,113,113,0.3); background: rgba(248,113,113,0.08); }
+.badge-muted  { color: var(--muted); border-color: var(--border2); background: var(--bg3); }
+
+.cell-muted { color: var(--muted); font-size: 12px; }
+.cell-mono  { font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+
+/* ── ACTIONS ── */
+.action-btn {
+  background: none; border: 1px solid var(--border2);
+  color: var(--muted); font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; padding: 3px 9px; border-radius: 4px;
+  cursor: pointer; transition: all 0.15s; margin-left: 5px;
+}
+.action-btn:hover { border-color: var(--accent); color: var(--accent2); }
+.action-btn.danger:hover { border-color: rgba(248,113,113,0.4); color: var(--red); }
+.action-btn.success:hover { border-color: rgba(16,185,129,0.4); color: var(--green); }
+
+/* ── MODAL ── */
+.modal-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7); backdrop-filter: blur(6px);
+  z-index: 200; display: none; align-items: center; justify-content: center;
+}
+.modal-backdrop.show { display: flex; }
+.modal {
+  background: var(--bg2); border: 1px solid var(--border2);
+  border-radius: 10px; width: 460px; max-width: calc(100vw - 32px); padding: 28px;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.6);
+  animation: modalIn 0.18s ease;
+}
+@keyframes modalIn { from { opacity:0; transform:scale(0.97) translateY(8px); } to { opacity:1; transform:none; } }
+.modal-title { font-size: 16px; font-weight: 600; color: #fff; margin-bottom: 20px; }
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.field label {
+  font-size: 11px; font-weight: 500; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.08em;
+}
+.field input, .field select {
+  background: var(--bg3); border: 1px solid var(--border2);
+  color: var(--text); padding: 9px 12px; font-family: 'Inter', sans-serif;
+  font-size: 13px; border-radius: 6px; width: 100%; outline: none;
+  transition: border-color 0.15s;
+}
+.field input:focus, .field select:focus { border-color: var(--accent); }
+.field select option { background: var(--bg2); }
+.modal-actions { display: flex; gap: 8px; margin-top: 20px; }
+.btn-cancel {
+  flex: 1; background: var(--bg3); border: 1px solid var(--border2);
+  color: var(--muted); font-family: 'Inter', sans-serif; font-size: 13px;
+  font-weight: 500; padding: 10px; border-radius: 6px; cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.btn-cancel:hover { color: var(--text); border-color: #52525b; }
+.btn {
+  flex: 1; background: var(--accent); color: #fff;
+  border: none; font-family: 'Inter', sans-serif; font-size: 13px;
+  font-weight: 600; padding: 10px; border-radius: 6px; cursor: pointer;
+  transition: background 0.15s;
+}
+.btn:hover { background: #3b82f6; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-red { background: rgba(248,113,113,0.15); color: var(--red); border: 1px solid rgba(248,113,113,0.3); }
+.btn-red:hover { background: rgba(248,113,113,0.25); }
+
+/* ── KEYS RESULT ── */
+.keys-result {
+  display: none; margin: 14px 0;
+  background: rgba(0,0,0,0.3); border: 1px solid var(--border2);
+  border-radius: 6px; padding: 12px 14px;
+  font-family: 'JetBrains Mono', monospace; font-size: 12px;
+  color: var(--green); white-space: pre-wrap; word-break: break-all;
+}
+
+/* ── LOG STREAM ── */
+.log-stream {
+  background: rgba(0,0,0,0.3); border: 1px solid var(--border);
+  border-radius: 8px; padding: 14px 16px;
+  font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  color: var(--muted); max-height: 400px; overflow-y: auto;
+  line-height: 1.8;
+}
+.log-line { display: flex; gap: 14px; align-items: baseline; }
+.log-time { color: var(--border2); flex-shrink: 0; min-width: 130px; }
+.log-user { color: var(--accent2); min-width: 100px; }
+.log-ip   { color: var(--muted); min-width: 130px; }
+.log-action { color: var(--text); }
+.log-line.log-fail .log-action { color: var(--red); }
+.log-line.log-admin .log-action { color: var(--yellow); }
+.log-line.log-fail .log-user { color: var(--red); opacity: 0.8; }
+
+/* ── EMPTY ── */
+.empty-state {
+  text-align: center; padding: 48px 20px; color: var(--muted);
+}
+.empty-icon { font-size: 24px; margin-bottom: 10px; opacity: 0.4; }
+.empty-state p { font-size: 12px; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--bg2); border: 1px solid var(--border2);
+  border-radius: 6px; padding: 11px 16px; font-size: 13px;
+  z-index: 1000; transform: translateY(12px); opacity: 0;
+  transition: all 0.2s; pointer-events: none; max-width: 300px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.success { border-left: 3px solid var(--green); }
+.toast.error   { border-left: 3px solid var(--red); }
+.toast.info    { border-left: 3px solid var(--accent2); }
+
+/* ── SPINNER ── */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner {
+  display: inline-block; width: 12px; height: 12px;
+  border: 2px solid rgba(255,255,255,0.2); border-top-color: #fff;
+  border-radius: 50%; animation: spin 0.6s linear infinite; vertical-align: middle;
+}
+
+/* ── SEARCH ── */
+.search-bar {
+  background: var(--bg3); border: 1px solid var(--border2);
+  color: var(--text); padding: 8px 12px; font-family: 'Inter', sans-serif;
+  font-size: 12px; border-radius: 6px; outline: none;
+  transition: border-color 0.15s; width: 240px;
+}
+.search-bar::placeholder { color: var(--muted); }
+.search-bar:focus { border-color: var(--accent); }
+
+/* ── REFRESH BTN ── */
+.refresh-btn {
+  padding: 5px 10px; font-size: 11px; font-weight: 500;
+  font-family: 'JetBrains Mono', monospace;
+  background: none; color: var(--muted);
+  border: 1px solid var(--border2); border-radius: 5px;
+  cursor: pointer; transition: all 0.15s;
+}
+.refresh-btn:hover { color: var(--text); border-color: #52525b; }
+
+/* ── LIVE INDICATOR ── */
+.live-dot {
+  display: inline-block; width: 6px; height: 6px;
+  border-radius: 50%; background: var(--green);
+  margin-right: 6px; vertical-align: middle;
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(16,185,129,0.4); }
+  50%       { opacity: 0.7; box-shadow: 0 0 0 4px rgba(16,185,129,0); }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════ AUTH GATE ══════════════════════ -->
+<div id="auth-gate" style="display:none; min-height:100vh; align-items:center; justify-content:center; flex-direction:column;">
+  <div class="auth-card">
+    <div class="auth-logo"><em>OpenSource</em>Proxy</div>
+    <div class="auth-sub">/ <span>admin panel</span></div>
+    <div class="auth-err" id="auth-err">Invalid credentials</div>
+    <div class="auth-field">
+      <label>Username</label>
+      <input type="text" id="auth-user" placeholder="admin" autocomplete="username">
+    </div>
+    <div class="auth-field">
+      <label>Password</label>
+      <input type="password" id="auth-pass" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <button class="auth-btn" id="auth-btn" onclick="doAdminLogin()">Access Panel</button>
+    <div class="auth-hint"><a href="/dashboard">← Back to dashboard</a></div>
+  </div>
+</div>
+
+<!-- ══════════════════════ ADMIN PANEL ══════════════════════ -->
+<div id="admin-page">
+  <div class="topbar">
+    <div class="topbar-logo">
+      <em>OpenSource</em>Proxy
+      <span class="sep">/</span>
+      <span class="breadcrumb">admin</span>
+    </div>
+    <div class="topbar-right">
+      <span class="topbar-user">logged in as <strong id="topbar-username"></strong></span>
+      <span style="font-size:11px;color:var(--muted);margin-right:4px"><span class="live-dot"></span>live</span>
+      <button class="tbtn tbtn-accent" onclick="window.location.href='/dashboard'">← Dashboard</button>
+      <button class="tbtn tbtn-red" onclick="doLogout()">logout</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- STAT CARDS -->
+    <div class="stats-grid" id="stats-grid">
+      <div class="stat-card c-blue">
+        <div class="stat-label">Total Users</div>
+        <div class="stat-value" id="stat-users">-</div>
+        <div class="stat-sub" id="stat-users-sub">Loading…</div>
+      </div>
+      <div class="stat-card c-green">
+        <div class="stat-label">Active Routes</div>
+        <div class="stat-value" id="stat-routes">-</div>
+        <div class="stat-sub" id="stat-routes-sub">across all users</div>
+      </div>
+      <div class="stat-card c-yellow">
+        <div class="stat-label">License Keys</div>
+        <div class="stat-value" id="stat-keys">-</div>
+        <div class="stat-sub" id="stat-keys-sub">Loading…</div>
+      </div>
+      <div class="stat-card c-purple">
+        <div class="stat-label">Active Subs</div>
+        <div class="stat-value" id="stat-subs">-</div>
+        <div class="stat-sub" id="stat-subs-sub">still valid today</div>
+      </div>
+      <div class="stat-card c-red">
+        <div class="stat-label">Failed Logins</div>
+        <div class="stat-value" id="stat-fails">-</div>
+        <div class="stat-sub">last 24 hours</div>
+      </div>
+    </div>
+
+    <!-- DB OVERVIEW -->
+    <div class="db-grid" id="db-overview">
+      <div class="db-card">
+        <div class="db-card-title">
+          <span class="dot" style="background:var(--green)"></span>
+          Database: users
+        </div>
+        <div class="db-row">
+          <span class="db-row-label">Total registered</span>
+          <span class="db-row-val" id="db-total-users">-</span>
+        </div>
+        <div class="db-row">
+          <span class="db-row-label">Admins</span>
+          <span class="db-row-val blue" id="db-admins">-</span>
+        </div>
+        <div class="db-row">
+          <span class="db-row-label">Active subscription</span>
+          <span class="db-row-val green" id="db-active-subs">-</span>
+        </div>
+        <div class="db-row">
+          <span class="db-row-label">Expired subscription</span>
+          <span class="db-row-val red" id="db-expired-subs">-</span>
+        </div>
+        <div class="db-row">
+          <span class="db-row-label">No subscription</span>
+          <span class="db-row-val" id="db-no-subs">-</span>
+        </div>
+        <div class="db-row">
+          <span class="db-row-label">Expiring &lt;7 days</span>
+          <span class="db-row-val yellow" id="db-expiring-soon">-</span>
+        </div>
+      </div>
+      <div class="db-card">
+        <div class="db-card-title">
+          <span class="dot" style="background:var(--accent)"></span>
+          Database: routes & keys
+        </div>
+        <div class="db-row">
+          <span class="db-row-label">Total routes</span>
+          <span class="db-row-val" id="db-total-routes">-</span>
+        </div>
+        <div class="db-row">
+          <span class="db-row-label">Residential</span>
+          <span class="db-row-val green" id="db-res-routes">-</span>
+        </div>
+        <div class="db-row">
+          <span class="db-row-label">Dedicated</span>
+          <span class="db-row-val yellow" id="db-dc-routes">-</span>
+        </div>
+        <div class="db-row">
+          <span class="db-row-label">Total keys</span>
+          <span class="db-row-val" id="db-total-keys">-</span>
+        </div>
+        <div class="db-row">
+          <span class="db-row-label">Available</span>
+          <span class="db-row-val green" id="db-avail-keys">-</span>
+        </div>
+        <div class="db-row">
+          <span class="db-row-label">Used</span>
+          <span class="db-row-val" id="db-used-keys">-</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('users')">Users</button>
+      <button class="tab" onclick="switchTab('keys')">Keys</button>
+      <button class="tab" onclick="switchTab('routes')">Routes</button>
+      <button class="tab" onclick="switchTab('logins')">Last Connections</button>
+    </div>
+
+    <!-- TAB: USERS -->
+    <div class="tab-panel active" id="tab-users">
+      <div class="section-header">
+        <div class="section-title">
+          Users
+          <span class="count-badge" id="users-count"></span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input class="search-bar" type="text" id="users-search" placeholder="Search username or email…" oninput="filterUsers()">
+          <button class="refresh-btn" onclick="loadUsers().then(()=>{renderUsers();updateStats();updateDbOverview();})">↻ refresh</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Subscription</th>
+                <th>Routes</th>
+                <th>Registered</th>
+                <th style="text-align:right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody">
+              <tr><td colspan="8" style="text-align:center;padding:40px;color:var(--muted)"><span class="spinner"></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: KEYS -->
+    <div class="tab-panel" id="tab-keys">
+      <div class="section-header">
+        <div class="section-title">
+          License Keys
+          <span class="count-badge" id="keys-count"></span>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="refresh-btn" onclick="loadKeys().then(()=>{renderKeys();updateStats();updateDbOverview();})">↻ refresh</button>
+          <button class="tbtn tbtn-accent" onclick="openKeyModal()">+ Generate keys</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Key</th>
+                <th>Duration</th>
+                <th>Plan</th>
+                <th>Label</th>
+                <th>Status</th>
+                <th>Used by</th>
+                <th>Created</th>
+                <th style="text-align:right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="keys-tbody">
+              <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--muted)"><span class="spinner"></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: ROUTES -->
+    <div class="tab-panel" id="tab-routes">
+      <div class="section-header">
+        <div class="section-title">
+          All Routes
+          <span class="count-badge" id="routes-count"></span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input class="search-bar" type="text" id="routes-search" placeholder="Search user / host…" oninput="filterRoutes()">
+          <button class="refresh-btn" onclick="loadRoutes().then(()=>{renderRoutes();updateStats();updateDbOverview();})">↻ refresh</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Plan</th>
+                <th>Location</th>
+                <th>Region</th>
+                <th>Target</th>
+                <th>Hostname</th>
+                <th>Port</th>
+                <th>Created</th>
+                <th style="text-align:right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="routes-tbody">
+              <tr><td colspan="9" style="text-align:center;padding:40px;color:var(--muted)"><span class="spinner"></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: LOGINS -->
+    <div class="tab-panel" id="tab-logins">
+      <div class="section-header">
+        <div class="section-title">Last Connections</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="cell-muted" style="font-size:11px">Last 50 attempts</span>
+          <button class="refresh-btn" onclick="loadLogins().then(renderLogins)">↻ refresh</button>
+        </div>
+      </div>
+      <div class="log-stream" id="login-log">
+        <div style="text-align:center;padding:20px 0"><span class="spinner"></span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- KEY GENERATION MODAL -->
+<div class="modal-backdrop" id="key-modal" onclick="if(event.target===this)closeKeyModal()">
+  <div class="modal">
+    <div class="modal-title">Generate License Keys</div>
+    <div class="field">
+      <label>Duration</label>
+      <select id="km-duration">
+        <option value="1">1 day</option>
+        <option value="7">7 days</option>
+        <option value="30" selected>30 days</option>
+        <option value="90">90 days</option>
+        <option value="365">1 year</option>
+        <option value="36500">Lifetime</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Count (max 50)</label>
+      <input type="number" id="km-count" value="1" min="1" max="50">
+    </div>
+    <div class="field">
+      <label>Label (optional)</label>
+      <input type="text" id="km-label" placeholder="customer name or note">
+    </div>
+    <div class="field">
+      <label>Plan Type</label>
+      <select id="km-plan">
+        <option value="both" selected>Residential + Dedicated</option>
+        <option value="datacenter">Dedicated only</option>
+      </select>
+    </div>
+    <div class="keys-result" id="km-result"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeKeyModal()">Close</button>
+      <button class="btn" id="km-btn" onclick="generateKeys()">Generate</button>
+    </div>
+  </div>
+</div>
+
+<!-- USER EDIT MODAL -->
+<div class="modal-backdrop" id="user-modal" onclick="if(event.target===this)closeUserModal()">
+  <div class="modal">
+    <div class="modal-title">Edit User</div>
+    <input type="hidden" id="um-id">
+    <div class="field">
+      <label>Username</label>
+      <input type="text" id="um-username" disabled style="opacity:0.5">
+    </div>
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="um-email" placeholder="user@example.com">
+    </div>
+    <div class="field">
+      <label>Role</label>
+      <select id="um-role">
+        <option value="customer">customer</option>
+        <option value="admin">admin</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Extend Subscription (days)</label>
+      <input type="number" id="um-days" placeholder="e.g. 30" min="0">
+    </div>
+    <div class="field">
+      <label>Set Subscription Expiry (date)</label>
+      <input type="date" id="um-expiry">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeUserModal()">Cancel</button>
+      <button class="btn btn-red" onclick="deleteUser()" style="flex:0.6">Delete</button>
+      <button class="btn" id="um-save-btn" onclick="saveUser()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let allUsers  = [];
+let allRoutes = [];
+let allKeys   = [];
+let logins    = [];
+let toastTimer;
+let currentTab = 'users';
+
+/* ══════════════ AUTH GATE ══════════════ */
+async function init() {
+  try {
+    const res = await fetch('/api/me', { credentials: 'include' });
+    if (!res.ok) {
+      showAuthGate();
+      return;
+    }
+    const data = await res.json();
+    if (data.role !== 'admin') {
+      showAuthGate();
+      return;
+    }
+    document.getElementById('topbar-username').textContent = data.username;
+    document.getElementById('admin-page').style.display = 'block';
+    loadAll();
+  } catch {
+    showAuthGate();
+  }
+}
+
+function showAuthGate() {
+  const gate = document.getElementById('auth-gate');
+  gate.style.display = 'flex';
+  setTimeout(() => document.getElementById('auth-user').focus(), 50);
+}
+
+async function doAdminLogin() {
+  const username = document.getElementById('auth-user').value.trim();
+  const password = document.getElementById('auth-pass').value;
+  const btn      = document.getElementById('auth-btn');
+  const errEl    = document.getElementById('auth-err');
+
+  if (!username || !password) {
+    errEl.textContent = 'Please enter username and password';
+    errEl.style.display = 'block'; return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Authenticating…';
+  errEl.style.display = 'none';
+
+  try {
+    const res = await fetch('/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ username, password }),
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      errEl.textContent = data.error || 'Authentication failed';
+      errEl.style.display = 'block';
+      document.getElementById('auth-pass').classList.add('err');
+      setTimeout(() => document.getElementById('auth-pass').classList.remove('err'), 1000);
+      btn.disabled = false; btn.textContent = 'Access Panel'; return;
+    }
+
+    // success: cookie is set, show panel
+    document.getElementById('auth-gate').style.display = 'none';
+    document.getElementById('topbar-username').textContent = data.username || username;
+    document.getElementById('admin-page').style.display = 'block';
+    loadAll();
+  } catch {
+    errEl.textContent = 'Network error, try again';
+    errEl.style.display = 'block';
+    btn.disabled = false; btn.textContent = 'Access Panel';
+  }
+}
+
+// Enter key on auth form
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('auth-gate').style.display === 'flex') {
+    doAdminLogin();
+  }
+});
+
+/* ══════════════ DATA LOADING ══════════════ */
+async function loadAll() {
+  await Promise.all([loadUsers(), loadKeys(), loadRoutes(), loadLogins()]);
+  // Render AFTER all data is loaded so cross-references work (routes ↔ users)
+  renderUsers();
+  renderKeys();
+  renderRoutes();
+  updateStats();
+  updateDbOverview();
+}
+
+async function loadUsers() {
+  try {
+    const res = await fetch('/api/admin/users', { credentials: 'include' });
+    if (!res.ok) throw new Error();
+    allUsers = await res.json();
+  } catch { showToast('Failed to load users', 'error'); }
+}
+
+async function loadKeys() {
+  try {
+    const res = await fetch('/api/admin/keys', { credentials: 'include' });
+    if (!res.ok) throw new Error();
+    allKeys = await res.json();
+  } catch { showToast('Failed to load keys', 'error'); }
+}
+
+async function loadRoutes() {
+  try {
+    const res = await fetch('/api/admin/routes', { credentials: 'include' });
+    if (!res.ok) throw new Error();
+    allRoutes = await res.json();
+  } catch { showToast('Failed to load routes', 'error'); }
+}
+
+async function loadLogins() {
+  try {
+    const res = await fetch('/api/admin/logins', { credentials: 'include' });
+    if (!res.ok) throw new Error();
+    logins = await res.json();
+    renderLogins();
+  } catch {
+    document.getElementById('login-log').innerHTML =
+      '<div class="empty-state"><div class="empty-icon">⚠</div><p>Could not load login logs.</p></div>';
+  }
+}
+
+function updateStats() {
+  const now = new Date();
+  const activeSubs = allUsers.filter(u => u.subscription_expires && new Date(u.subscription_expires) > now).length;
+  const adminCount = allUsers.filter(u => u.role === 'admin').length;
+  const usedKeys   = allKeys.filter(k => k.used_at).length;
+  const yesterday  = new Date(now - 86400000);
+  const failedLogins = logins.filter(l => l.success === 0 && new Date(l.created_at) > yesterday).length;
+
+  document.getElementById('stat-users').textContent     = allUsers.length;
+  document.getElementById('stat-users-sub').textContent  = adminCount + ' admin' + (adminCount !== 1 ? 's' : '');
+  document.getElementById('stat-routes').textContent     = allRoutes.length;
+  document.getElementById('stat-keys').textContent       = allKeys.length;
+  document.getElementById('stat-keys-sub').textContent   = usedKeys + ' used, ' + (allKeys.length - usedKeys) + ' available';
+  document.getElementById('stat-subs').textContent       = activeSubs;
+  document.getElementById('stat-fails').textContent      = failedLogins;
+}
+
+function updateDbOverview() {
+  const now = new Date();
+  const in7  = new Date(now.getTime() + 7 * 86400000);
+
+  const admins       = allUsers.filter(u => u.role === 'admin').length;
+  const activeSubs   = allUsers.filter(u => u.subscription_expires && new Date(u.subscription_expires) > now).length;
+  const expiredSubs  = allUsers.filter(u => u.subscription_expires && new Date(u.subscription_expires) <= now).length;
+  const noSubs       = allUsers.filter(u => !u.subscription_expires).length;
+  const expiringSoon = allUsers.filter(u => {
+    const exp = u.subscription_expires ? new Date(u.subscription_expires) : null;
+    return exp && exp > now && exp <= in7;
+  }).length;
+
+  const resRoutes  = allRoutes.filter(r => r.plan === 'residential').length;
+  const dcRoutes   = allRoutes.filter(r => r.plan !== 'residential').length;
+  const usedKeys   = allKeys.filter(k => k.used_at).length;
+  const availKeys  = allKeys.length - usedKeys;
+
+  document.getElementById('db-total-users').textContent  = allUsers.length;
+  document.getElementById('db-admins').textContent       = admins;
+  document.getElementById('db-active-subs').textContent  = activeSubs;
+  document.getElementById('db-expired-subs').textContent = expiredSubs;
+  document.getElementById('db-no-subs').textContent      = noSubs;
+  document.getElementById('db-expiring-soon').textContent= expiringSoon;
+  document.getElementById('db-total-routes').textContent = allRoutes.length;
+  document.getElementById('db-res-routes').textContent   = resRoutes;
+  document.getElementById('db-dc-routes').textContent    = dcRoutes;
+  document.getElementById('db-total-keys').textContent   = allKeys.length;
+  document.getElementById('db-avail-keys').textContent   = availKeys;
+  document.getElementById('db-used-keys').textContent    = usedKeys;
+}
+
+/* ══════════════ USERS ══════════════ */
+function renderUsers(list) {
+  const users = list || allUsers;
+  const tbody = document.getElementById('users-tbody');
+  document.getElementById('users-count').textContent = '(' + users.length + ')';
+  if (!users.length) {
+    tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">👤</div><p>No users found.</p></div></td></tr>';
+    return;
+  }
+  const now = new Date();
+  tbody.innerHTML = users.map(u => {
+    const exp  = u.subscription_expires ? new Date(u.subscription_expires) : null;
+    const days = exp ? Math.floor((exp - now) / 86400000) : null;
+    let subBadge;
+    if (!exp)           subBadge = '<span class="badge badge-muted">none</span>';
+    else if (days < 0)  subBadge = '<span class="badge badge-red">expired</span>';
+    else if (days <= 3) subBadge = `<span class="badge badge-red">${days}d left</span>`;
+    else if (days <= 14)subBadge = `<span class="badge badge-yellow">${days}d left</span>`;
+    else                subBadge = `<span class="badge badge-green">${days}d left</span>`;
+    const roleBadge = u.role === 'admin'
+      ? '<span class="badge badge-purple">admin</span>'
+      : '<span class="badge badge-muted">customer</span>';
+    const routeCount = allRoutes.filter(r => r.user_id === u.id).length;
+    return `<tr>
+      <td class="cell-muted cell-mono">${u.id}</td>
+      <td style="font-weight:500;color:#fff">${esc(u.username)}</td>
+      <td class="cell-muted cell-mono">${u.email ? esc(u.email) : '-'}</td>
+      <td>${roleBadge}</td>
+      <td>${subBadge}</td>
+      <td class="cell-muted">${routeCount}</td>
+      <td class="cell-muted">${fmtDate(u.created_at)}</td>
+      <td>
+        <button class="action-btn" onclick="openUserModal(${u.id})">edit</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function filterUsers() {
+  const q = document.getElementById('users-search').value.toLowerCase();
+  renderUsers(q
+    ? allUsers.filter(u => u.username.toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q))
+    : allUsers
+  );
+}
+
+function openUserModal(id) {
+  const u = allUsers.find(x => x.id === id);
+  if (!u) return;
+  document.getElementById('um-id').value      = u.id;
+  document.getElementById('um-username').value = u.username;
+  document.getElementById('um-email').value    = u.email || '';
+  document.getElementById('um-role').value     = u.role || 'customer';
+  document.getElementById('um-days').value     = '';
+  document.getElementById('um-expiry').value   = u.subscription_expires
+    ? new Date(u.subscription_expires).toISOString().slice(0, 10)
+    : '';
+  document.getElementById('user-modal').classList.add('show');
+}
+function closeUserModal() { document.getElementById('user-modal').classList.remove('show'); }
+
+async function saveUser() {
+  const id     = document.getElementById('um-id').value;
+  const role   = document.getElementById('um-role').value;
+  const email  = document.getElementById('um-email').value.trim();
+  const days   = parseInt(document.getElementById('um-days').value) || 0;
+  const expiry = document.getElementById('um-expiry').value;
+  const btn    = document.getElementById('um-save-btn');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>';
+  try {
+    const res = await fetch(`/api/admin/users/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ role, email, days: days || undefined, expiry: expiry || undefined }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed');
+    closeUserModal();
+    showToast('User updated', 'success');
+    await loadUsers();
+    renderUsers();
+    updateStats();
+    updateDbOverview();
+  } catch (err) { showToast('Error: ' + err.message, 'error'); }
+  btn.disabled = false; btn.textContent = 'Save';
+}
+
+async function deleteUser() {
+  const id   = document.getElementById('um-id').value;
+  const name = document.getElementById('um-username').value;
+  if (!confirm(`Delete user "${name}"? This cannot be undone.`)) return;
+  try {
+    const res = await fetch(`/api/admin/users/${id}`, { method: 'DELETE', credentials: 'include' });
+    if (!res.ok) throw new Error((await res.json()).error || 'Failed');
+    closeUserModal();
+    showToast('User deleted', 'success');
+    await loadAll();
+  } catch (err) { showToast('Error: ' + err.message, 'error'); }
+}
+
+/* ══════════════ KEYS ══════════════ */
+function renderKeys() {
+  const tbody = document.getElementById('keys-tbody');
+  document.getElementById('keys-count').textContent = '(' + allKeys.length + ')';
+  if (!allKeys.length) {
+    tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">🗝</div><p>No keys yet.</p></div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = allKeys.map(k => {
+    const used   = !!k.used_at;
+    const status = used
+      ? '<span class="badge badge-muted">used</span>'
+      : '<span class="badge badge-green">available</span>';
+    const dur    = k.duration >= 36500 ? 'Lifetime' : k.duration + 'd';
+    const usedBy = used
+      ? (allUsers.find(u => u.id === k.used_by)?.username || '#' + k.used_by)
+      : '-';
+    return `<tr>
+      <td class="cell-mono" style="color:var(--accent2)">${esc(k.key)}</td>
+      <td><span class="badge badge-blue">${esc(dur)}</span></td>
+      <td>${k.plan === 'datacenter' ? '<span class="badge" style="background:rgba(251,146,60,0.15);color:#fb923c">Dedicated</span>' : '<span class="badge badge-green">Resi + Dedi</span>'}</td>
+      <td class="cell-muted">${k.label ? esc(k.label) : '-'}</td>
+      <td>${status}</td>
+      <td class="cell-muted">${esc(usedBy)}</td>
+      <td class="cell-muted">${fmtDate(k.created_at)}</td>
+      <td>
+        <button class="action-btn" onclick="copyText('${esc(k.key)}',this)">copy</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+async function generateKeys() {
+  const duration = document.getElementById('km-duration').value;
+  const count    = document.getElementById('km-count').value;
+  const label    = document.getElementById('km-label').value;
+  const btn      = document.getElementById('km-btn');
+  const result   = document.getElementById('km-result');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>';
+  try {
+    const res = await fetch('/api/admin/keys', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ duration: parseInt(duration), count: parseInt(count), label, plan: document.getElementById('km-plan').value }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed');
+    result.textContent = data.keys.join('\n');
+    result.style.display = 'block';
+    showToast(data.keys.length + ' key(s) generated', 'success');
+    await loadKeys();
+    renderKeys();
+    updateStats();
+    updateDbOverview();
+  } catch (err) { showToast('Error: ' + err.message, 'error'); }
+  btn.disabled = false; btn.textContent = 'Generate';
+}
+function openKeyModal()  { document.getElementById('km-result').style.display='none'; document.getElementById('key-modal').classList.add('show'); }
+function closeKeyModal() { document.getElementById('key-modal').classList.remove('show'); }
+
+/* ══════════════ ROUTES ══════════════ */
+function renderRoutes(list) {
+  const routes = list || allRoutes;
+  const tbody  = document.getElementById('routes-tbody');
+  document.getElementById('routes-count').textContent = '(' + routes.length + ')';
+  if (!routes.length) {
+    tbody.innerHTML = '<tr><td colspan="9"><div class="empty-state"><div class="empty-icon">⬡</div><p>No routes.</p></div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = routes.map(r => {
+    const owner     = allUsers.find(u => u.id === r.user_id)?.username || '#' + r.user_id;
+    const planBadge = r.plan === 'residential'
+      ? '<span class="badge badge-green">Res</span>'
+      : '<span class="badge badge-yellow">DC</span>';
+    return `<tr>
+      <td style="font-weight:500;color:#fff">${esc(owner)}</td>
+      <td>${planBadge}</td>
+      <td class="cell-muted">${r.location || '-'}</td>
+      <td><span class="badge badge-purple">${esc(r.proxy_region || '-')}</span></td>
+      <td class="cell-mono cell-muted">${esc(r.server_address || '-')}</td>
+      <td class="cell-mono" style="font-size:11px;color:var(--text)">${esc(r.hostname)}</td>
+      <td><span class="badge badge-blue">${r.port}</span></td>
+      <td class="cell-muted">${fmtDate(r.created_at)}</td>
+      <td>
+        <button class="action-btn danger" onclick="deleteRoute('${esc(r.subdomain)}')">del</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function filterRoutes() {
+  const q = document.getElementById('routes-search').value.toLowerCase();
+  if (!q) { renderRoutes(); return; }
+  renderRoutes(allRoutes.filter(r => {
+    const owner = allUsers.find(u => u.id === r.user_id)?.username || '';
+    return owner.toLowerCase().includes(q)
+      || r.hostname.toLowerCase().includes(q)
+      || (r.server_address || '').toLowerCase().includes(q);
+  }));
+}
+
+async function deleteRoute(subdomain) {
+  if (!confirm(`Delete route ${subdomain}?`)) return;
+  try {
+    const res = await fetch(`/api/admin/routes/${subdomain}`, { method: 'DELETE', credentials: 'include' });
+    if (!res.ok) throw new Error((await res.json()).error || 'Failed');
+    showToast('Route deleted', 'success');
+    await loadRoutes();
+    renderRoutes();
+    updateStats();
+    updateDbOverview();
+  } catch (err) { showToast('Error: ' + err.message, 'error'); }
+}
+
+/* ══════════════ LOGINS ══════════════ */
+function renderLogins() {
+  const el = document.getElementById('login-log');
+  if (!logins.length) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">🔒</div><p>No login history yet.</p></div>';
+    return;
+  }
+  el.innerHTML = logins.map(l => {
+    const cls    = l.success === 0 ? 'log-fail' : l.role === 'admin' ? 'log-admin' : '';
+    const action = l.success === 0
+      ? '✗ Login failed'
+      : l.role === 'admin' ? '★ Admin login' : '✓ Login';
+    return `<div class="log-line ${cls}">
+      <span class="log-time">${fmtDate(l.created_at)}</span>
+      <span class="log-user">${esc(l.username)}</span>
+      <span class="log-ip">${esc(l.ip || '-')}</span>
+      <span class="log-action">${action}</span>
+    </div>`;
+  }).join('');
+}
+
+/* ══════════════ TABS ══════════════ */
+function switchTab(name) {
+  currentTab = name;
+  const names = ['users', 'keys', 'routes', 'logins'];
+  document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', names[i] === name));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+/* ══════════════ UTILS ══════════════ */
+async function doLogout() {
+  await fetch('/api/logout', { method: 'POST', credentials: 'include' });
+  window.location.href = '/auth';
+}
+
+function copyText(text, btn) {
+  navigator.clipboard.writeText(text).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = 'copied!';
+    btn.classList.add('success');
+    setTimeout(() => { btn.textContent = orig; btn.classList.remove('success'); }, 1500);
+  });
+}
+
+function esc(str) {
+  return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function fmtDate(val) {
+  if (!val) return '-';
+  const d = typeof val === 'number' ? new Date(val * 1000) : new Date(val);
+  if (isNaN(d)) return '-';
+  return d.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' })
+       + ' ' + d.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
+}
+
+function showToast(msg, type = 'info') {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.className = `toast ${type} show`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+init();
+</script>
+</body>
+</html>

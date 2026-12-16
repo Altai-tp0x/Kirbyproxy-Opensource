@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Changelog · OpenSource Proxy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #09090b; --bg2: #121214; --bg3: #18181b;
+  --accent: #2563eb; --accent2: #60a5fa;
+  --green: #10b981; --yellow: #f59e0b; --red: #f87171;
+  --text: #fafafa; --muted: #a1a1aa;
+  --border: #27272a; --border2: #3f3f46;
+}
+body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; font-size: 15px; line-height: 1.7; }
+nav {
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 48px; height: 58px;
+  background: rgba(10,10,15,0.95);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+}
+.nav-logo { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 500; color: var(--text); text-decoration: none; }
+.nav-logo em { color: var(--accent2); font-style: normal; }
+.nav-links { display: flex; align-items: center; gap: 6px; }
+.nav-link { font-size: 13px; color: var(--muted); text-decoration: none; padding: 6px 14px; border-radius: 6px; transition: color 0.15s; }
+.nav-link:hover { color: var(--text); }
+.nav-cta { padding: 7px 18px; font-size: 13px; font-weight: 600; background: var(--accent); color: #fff; text-decoration: none; border-radius: 6px; }
+
+.content { max-width: 680px; margin: 0 auto; padding: 64px 24px 80px; }
+.eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 12px; }
+h1 { font-size: 36px; font-weight: 700; color: #fff; letter-spacing: -0.02em; margin-bottom: 32px; }
+
+.entry { margin-bottom: 48px; }
+.entry-header {
+  display: flex; align-items: baseline; gap: 16px;
+  margin-bottom: 20px; padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.entry-version {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px; font-weight: 500; color: #fff;
+}
+.entry-date { font-size: 12px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+.entry-tag {
+  margin-left: auto; font-size: 10px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 4px;
+}
+.tag-major { background: rgba(37,99,235,0.15); color: var(--accent2); border: 1px solid rgba(37,99,235,0.2); }
+.tag-minor { background: rgba(16,185,129,0.1); color: var(--green); border: 1px solid rgba(16,185,129,0.2); }
+.tag-fix { background: rgba(245,158,11,0.1); color: var(--yellow); border: 1px solid rgba(245,158,11,0.2); }
+
+.changes { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.change { display: flex; align-items: flex-start; gap: 12px; font-size: 14px; color: #a1a1aa; }
+.change-icon {
+  flex-shrink: 0; margin-top: 2px;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.05em;
+  font-family: 'JetBrains Mono', monospace;
+  min-width: 36px;
+}
+.add  { color: var(--green); }
+.fix  { color: var(--yellow); }
+.rmv  { color: var(--red); }
+.chg  { color: var(--accent2); }
+
+footer { border-top: 1px solid var(--border); background: var(--bg2); padding: 20px 48px; display: flex; align-items: center; justify-content: space-between; }
+.footer-logo { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--muted); }
+.footer-logo em { color: var(--accent2); font-style: normal; }
+.footer-copy { font-size: 12px; color: var(--muted); }
+
+@media (max-width: 560px) {
+  nav { padding: 0 16px; height: 52px; }
+  .nav-links { gap: 2px; }
+  .nav-link { padding: 6px 10px; font-size: 12px; }
+  .nav-cta { padding: 6px 12px; font-size: 12px; }
+  .content { padding: 40px 18px 56px; }
+  h1 { font-size: 28px; }
+  .entry-header { flex-wrap: wrap; gap: 6px 14px; }
+  .entry-tag { margin-left: 0; }
+  footer { flex-direction: column; gap: 8px; padding: 18px; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="/" class="nav-logo"><em>OpenSource</em>Proxy</a>
+  <div class="nav-links">
+    <a href="/tos" class="nav-link">ToS</a>
+    <a href="/auth" class="nav-link">Login</a>
+    <a href="/dashboard" class="nav-cta">Dashboard</a>
+  </div>
+</nav>
+
+<div class="content">
+  <div class="eyebrow">// Updates</div>
+  <h1>Changelog</h1>
+
+  <div class="entry">
+    <div class="entry-header">
+      <span class="entry-version">v2.1.0</span>
+      <span class="entry-date">June 2026</span>
+      <span class="entry-tag tag-major">Major</span>
+    </div>
+    <ul class="changes">
+      <li class="change"><span class="change-icon add">ADD</span><span>Added Poland,Germany,Canada and Australia gateways</span></li>
+      <li class="change"><span class="change-icon add">ADD</span><span>Added New proxies for faster login and better ping</span></li>
+      <li class="change"><span class="change-icon fix">FIX</span><span>Fixed TCPShield support not working properly</span></li>
+    </ul>
+  </div>
+
+  <div class="entry">
+    <div class="entry-header">
+      <span class="entry-version">v2.0.0</span>
+      <span class="entry-date">April 2026</span>
+      <span class="entry-tag tag-major">Major</span>
+    </div>
+    <ul class="changes">
+      <li class="change"><span class="change-icon add">ADD</span><span>Multi-location support: France, Germany, USA gateways</span></li>
+      <li class="change"><span class="change-icon add">ADD</span><span>Cloudflare DNS automation: routes get a subdomain instantly</span></li>
+      <li class="change"><span class="change-icon add">ADD</span><span>Residential proxy pool with 1700+ IPs across 7 countries</span></li>
+      <li class="change"><span class="change-icon add">ADD</span><span>Datacenter proxy plan for servers without IP-type checks</span></li>
+      <li class="change"><span class="change-icon add">ADD</span><span>Dashboard with route management, plan selection, region picker</span></li>
+      <li class="change"><span class="change-icon add">ADD</span><span>Discord webhook logging for logins, route creation, key generation</span></li>
+      <li class="change"><span class="change-icon chg">CHG</span><span>Removed startup health check, since it was triggering proxy rate limits</span></li>
+      <li class="change"><span class="change-icon chg">CHG</span><span>Auto re-enable proxies after 2 minutes (10 failures to disable)</span></li>
+    </ul>
+  </div>
+
+  <div class="entry">
+    <div class="entry-header">
+      <span class="entry-version">v1.0.0</span>
+      <span class="entry-date">February 2026</span>
+      <span class="entry-tag tag-minor">Initial</span>
+    </div>
+    <ul class="changes">
+      <li class="change"><span class="change-icon add">ADD</span><span>Initial release: single France gateway</span></li>
+      <li class="change"><span class="change-icon add">ADD</span><span>Residential proxy passthrough for Minecraft</span></li>
+      <li class="change"><span class="change-icon add">ADD</span><span>Basic web panel with route creation</span></li>
+    </ul>
+  </div>
+
+</div>
+
+<footer>
+  <div class="footer-logo"><em>OpenSource</em>Proxy</div>
+  <div class="footer-copy">© 2026 OpenSource Proxy</div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenSource Proxy · Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:      #09090b;
+  --bg2:     #121214;
+  --bg3:     #18181b;
+  --accent:  #2563eb;
+  --accent2: #60a5fa;
+  --green:   #10b981;
+  --red:     #f87171;
+  --yellow:  #f59e0b;
+  --purple:  #60a5fa;
+  --text:    #fafafa;
+  --muted:   #a1a1aa;
+  --border:  #27272a;
+  --border2: #3f3f46;
+}
+html, body { height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* TOPBAR */
+.topbar {
+  height: 54px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 32px;
+  position: sticky; top: 0; z-index: 100;
+}
+.topbar-logo {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px; font-weight: 500; color: var(--text);
+}
+.topbar-logo em { color: var(--accent2); font-style: normal; }
+.topbar-right { display: flex; align-items: center; gap: 8px; }
+.topbar-user { font-size: 12px; color: var(--muted); margin-right: 8px; }
+.topbar-user strong { color: var(--text); font-weight: 500; }
+
+.tbtn {
+  padding: 5px 12px; font-size: 12px; font-weight: 500;
+  font-family: 'Inter', sans-serif;
+  background: var(--bg3); color: var(--muted);
+  border: 1px solid var(--border2);
+  border-radius: 5px; cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.tbtn:hover { color: var(--text); border-color: #52525b; }
+.tbtn-yellow { background: rgba(245,158,11,0.08); color: #f59e0b; border-color: rgba(245,158,11,0.2); }
+.tbtn-yellow:hover { background: rgba(245,158,11,0.12); color: #fbbf24; }
+.tbtn-accent { background: rgba(37,99,235,0.1); color: var(--accent2); border-color: rgba(37,99,235,0.2); }
+.tbtn-accent:hover { background: rgba(37,99,235,0.15); }
+.tbtn-red:hover { color: var(--red); border-color: rgba(248,113,113,0.3); }
+
+/* CONTENT */
+#panel-page { display: none; }
+.content { max-width: 1400px; margin: 0 auto; padding: 36px 32px; }
+
+.page-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 24px;
+}
+.page-title {
+  font-size: 18px; font-weight: 600; color: #fff;
+}
+.page-title .count {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; font-weight: 400; color: var(--muted); margin-left: 8px;
+}
+
+.add-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 16px; font-size: 13px; font-weight: 500;
+  background: var(--accent); color: #fff;
+  border: none; border-radius: 6px; cursor: pointer;
+  transition: background 0.15s;
+  font-family: 'Inter', sans-serif;
+}
+.add-btn:hover { background: #3b82f6; }
+.add-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* TABLE */
+.routes-wrap {
+  border: 1px solid var(--border);
+  border-radius: 8px; overflow: hidden;
+}
+.routes-table-scroll { overflow-x: auto; }
+.routes-table { width: 100%; border-collapse: collapse; min-width: 860px; }
+.routes-table thead tr { background: var(--bg2); }
+.routes-table th {
+  text-align: left; padding: 10px 14px;
+  font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--muted); font-weight: 500; white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+}
+.routes-table th:last-child { text-align: right; }
+.routes-table tbody tr {
+  border-bottom: 1px solid var(--border);
+  transition: background 0.1s;
+}
+.routes-table tbody tr:last-child { border-bottom: none; }
+.routes-table tbody tr:hover { background: rgba(255,255,255,0.015); }
+.routes-table td { padding: 11px 14px; vertical-align: middle; white-space: nowrap; }
+.routes-table td:nth-child(4) { max-width: 200px; overflow: hidden; text-overflow: ellipsis; }
+.routes-table td:nth-child(5) { max-width: 260px; }
+
+.badge {
+  display: inline-block; font-size: 10px; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 2px 7px; border-radius: 4px; border: 1px solid;
+  white-space: nowrap; font-family: 'Inter', sans-serif;
+}
+.badge-green  { color: var(--green);  border-color: rgba(16,185,129,0.3);  background: rgba(16,185,129,0.08); }
+.badge-yellow { color: var(--yellow); border-color: rgba(245,158,11,0.3); background: rgba(245,158,11,0.08); }
+.badge-purple { color: var(--purple); border-color: rgba(96,165,250,0.3); background: rgba(96,165,250,0.08); }
+.badge-blue   { color: var(--accent2); border-color: rgba(37,99,235,0.3); background: rgba(37,99,235,0.08); }
+
+.route-host {
+  display: flex; align-items: center; gap: 8px;
+  font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text);
+  white-space: nowrap;
+}
+.route-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--green); flex-shrink: 0;
+}
+.cell-muted { color: var(--muted); font-size: 12px; }
+
+.row-actions { display: flex; gap: 6px; align-items: center; justify-content: flex-end; }
+.copy-btn {
+  background: none; border: 1px solid var(--border2);
+  color: var(--muted); font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; padding: 3px 8px; border-radius: 4px;
+  cursor: pointer; transition: all 0.15s;
+}
+.copy-btn:hover { border-color: var(--accent); color: var(--accent2); }
+.copy-btn.copied { border-color: var(--green); color: var(--green); }
+.del-btn {
+  background: none; border: 1px solid rgba(248,113,113,0.2);
+  color: var(--red); font-family: 'Inter', sans-serif;
+  font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 4px;
+  cursor: pointer; transition: background 0.15s;
+}
+.del-btn:hover { background: rgba(248,113,113,0.08); }
+
+/* EMPTY */
+.empty-state {
+  text-align: center; padding: 64px 20px;
+  border: 1px solid var(--border); border-radius: 8px;
+  color: var(--muted);
+}
+.empty-icon { font-size: 28px; margin-bottom: 12px; opacity: 0.4; }
+.empty-state p { font-size: 13px; margin-bottom: 20px; }
+
+/* MODAL */
+.modal-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7); backdrop-filter: blur(6px);
+  z-index: 200; display: none; align-items: center; justify-content: center;
+}
+.modal-backdrop.show { display: flex; }
+.modal {
+  background: var(--bg2); border: 1px solid var(--border2);
+  border-radius: 10px; width: 420px; max-width: calc(100vw - 32px); padding: 28px;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.6);
+  animation: modalIn 0.18s ease;
+}
+@keyframes modalIn { from { opacity:0; transform:scale(0.97) translateY(8px); } to { opacity:1; transform:none; } }
+.modal-title { font-size: 16px; font-weight: 600; color: #fff; margin-bottom: 20px; }
+
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.field label {
+  font-size: 11px; font-weight: 500; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.08em;
+}
+.field input, .field select {
+  background: var(--bg3); border: 1px solid var(--border2);
+  color: var(--text); padding: 9px 12px; font-family: 'Inter', sans-serif;
+  font-size: 13px; border-radius: 6px; width: 100%; outline: none;
+  transition: border-color 0.15s;
+}
+.field input:focus, .field select:focus { border-color: var(--accent); }
+.field select option { background: var(--bg2); }
+
+.plan-select { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.plan-opt {
+  border: 1px solid var(--border2); border-radius: 6px;
+  padding: 10px 14px; cursor: pointer; transition: all 0.15s; position: relative;
+  background: var(--bg3);
+}
+.plan-opt:hover { border-color: #52525b; }
+.plan-opt.active { border-color: var(--accent); background: rgba(37,99,235,0.06); }
+.plan-opt.active::after { content:'✓'; position:absolute; top:6px; right:10px; color:var(--accent2); font-size:11px; }
+.plan-opt-name { font-size: 13px; font-weight: 500; color: var(--text); }
+.plan-opt-desc { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+.modal-actions { display: flex; gap: 8px; margin-top: 20px; }
+.modal-wide { width: 640px; max-width: calc(100vw - 40px); }
+.modal-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 4px; }
+.modal-col { padding: 0 26px; }
+.modal-col:first-child { padding-left: 0; }
+.modal-col:last-child { padding-right: 0; border-left: 1px solid var(--border2); }
+.modal-col-title {
+  font-size: 11px; color: var(--muted); text-transform: uppercase;
+  letter-spacing: 0.08em; margin-bottom: 14px;
+}
+@media (max-width: 560px) {
+  .modal-cols { grid-template-columns: 1fr; }
+  .modal-col:last-child { border-left: none; border-top: 1px solid var(--border2); padding: 22px 0 0; margin-top: 22px; }
+  .modal-col:first-child { padding: 0; }
+}
+
+@media (max-width: 720px) {
+  .topbar { padding: 0 16px; height: 50px; }
+  .topbar-user { display: none; }
+  .content { padding: 24px 16px; }
+  .page-header { flex-wrap: wrap; gap: 12px; }
+  .modal { padding: 20px; }
+  .plan-select { grid-template-columns: 1fr; }
+  .toast { left: 16px; right: 16px; bottom: 16px; max-width: none; }
+}
+.btn-cancel {
+  flex: 1; background: var(--bg3); border: 1px solid var(--border2);
+  color: var(--muted); font-family: 'Inter', sans-serif; font-size: 13px;
+  font-weight: 500; padding: 10px; border-radius: 6px; cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.btn-cancel:hover { color: var(--text); border-color: #52525b; }
+.btn {
+  flex: 1; background: var(--accent); color: #fff;
+  border: none; font-family: 'Inter', sans-serif; font-size: 13px;
+  font-weight: 600; padding: 10px; border-radius: 6px; cursor: pointer;
+  transition: background 0.15s;
+}
+.btn:hover { background: #3b82f6; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--bg2); border: 1px solid var(--border2);
+  border-radius: 6px; padding: 11px 16px; font-size: 13px;
+  z-index: 1000; transform: translateY(12px); opacity: 0;
+  transition: all 0.2s; pointer-events: none; max-width: 300px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.success { border-left: 3px solid var(--green); }
+.toast.error   { border-left: 3px solid var(--red); }
+
+/* KEYS RESULT */
+.keys-result {
+  display: none; margin: 14px 0;
+  background: rgba(0,0,0,0.3); border: 1px solid var(--border2);
+  border-radius: 6px; padding: 12px 14px;
+  font-family: 'JetBrains Mono', monospace; font-size: 12px;
+  color: var(--green); white-space: pre-wrap; word-break: break-all;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner {
+  display: inline-block; width: 12px; height: 12px;
+  border: 2px solid rgba(255,255,255,0.2); border-top-color: #fff;
+  border-radius: 50%; animation: spin 0.6s linear infinite; vertical-align: middle;
+}
+.spinner-dark { border-color: rgba(0,0,0,0.2); border-top-color: #000; }
+
+@keyframes rowIn { from { background: rgba(37,99,235,0.08); } to { background: transparent; } }
+.route-new { animation: rowIn 1.5s ease-out forwards; }
+
+.tooltip-wrap { position: relative; display: inline-block; margin-left: 5px; vertical-align: middle; }
+.tooltip-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--bg3); border: 1px solid var(--border2);
+  font-size: 9px; color: var(--muted); cursor: help;
+}
+.tooltip-text {
+  position: absolute; bottom: calc(100% + 7px); left: 50%; transform: translateX(-50%);
+  background: var(--bg3); border: 1px solid var(--border2);
+  color: var(--text); font-size: 12px; font-family: 'Inter', sans-serif;
+  padding: 7px 11px; white-space: nowrap; z-index: 50; border-radius: 5px;
+  opacity: 0; pointer-events: none; transition: opacity 0.15s;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.4); text-transform: none; letter-spacing: 0;
+}
+.tooltip-wrap:hover .tooltip-text { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div id="panel-page">
+  <div class="topbar">
+    <div class="topbar-logo"><em>OpenSource</em>Proxy</div>
+    <div class="topbar-right">
+      <span class="topbar-user">logged in as <strong id="topbar-username"></strong></span>
+      <button class="tbtn tbtn-accent" onclick="openProfile()">profile</button>
+      <button class="tbtn tbtn-red" onclick="doLogout()">logout</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="page-header">
+      <div class="page-title">Routes <span class="count" id="route-count"></span></div>
+      <button class="add-btn" id="gen-btn" onclick="openModal()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Route
+      </button>
+    </div>
+    <div id="routes-container"></div>
+  </div>
+</div>
+
+<!-- ADD ROUTE MODAL -->
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal">
+    <div class="modal-title">Add Route</div>
+
+    <div class="field">
+      <label>Plan</label>
+      <div class="plan-select">
+        <div class="plan-opt active" id="plan-residential" onclick="selectPlan('residential')">
+          <div class="plan-opt-name">Residential</div>
+          <div class="plan-opt-desc">Real home IPs</div>
+        </div>
+        <div class="plan-opt" id="plan-datacenter" onclick="selectPlan('datacenter')">
+          <div class="plan-opt-name">Dedicated</div>
+          <div class="plan-opt-desc">Datacenter IPs</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Server Location <span class="tooltip-wrap"><span class="tooltip-icon">?</span><span class="tooltip-text">Pick the gateway closest to you.</span></span></label>
+      <select id="modal-location" onchange="onLocationChange(this.value)"></select>
+    </div>
+
+    <div class="field" id="field-proxy-region">
+      <label>Proxy Country</label>
+      <select id="modal-proxy-region"></select>
+    </div>
+
+    <div class="field">
+      <label>Server Address</label>
+      <input type="text" id="modal-server" placeholder="play.example.com:25565" spellcheck="false">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn" id="modal-confirm-btn" onclick="confirmGenerate()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div class="modal-backdrop" id="profile-backdrop" onclick="if(event.target===this)closeProfile()">
+  <div class="modal modal-wide">
+    <div class="modal-title">Profile</div>
+    <div class="modal-cols">
+
+      <!-- LEFT: account + subscription -->
+      <div class="modal-col">
+        <div style="margin-bottom:18px">
+          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:5px">Account</div>
+          <div style="font-size:17px;color:#fff;font-weight:600" id="profile-username">-</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px;font-family:'JetBrains Mono',monospace" id="profile-role">customer</div>
+        </div>
+        <div style="background:var(--bg3);border:1px solid var(--border2);border-radius:6px;padding:14px;margin-bottom:18px">
+          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px">Subscription</div>
+          <div id="profile-sub-status" style="font-size:15px">Loading...</div>
+          <div id="profile-sub-expires" style="font-size:11px;color:var(--muted);margin-top:4px;font-family:'JetBrains Mono',monospace"></div>
+          <div id="profile-sub-bar-wrap" style="margin-top:12px;height:3px;background:rgba(255,255,255,0.06);border-radius:2px;display:none">
+            <div id="profile-sub-bar" style="height:3px;border-radius:2px;transition:width 0.4s"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Extend with key</label>
+          <input type="text" id="profile-key" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" style="text-transform:uppercase;letter-spacing:0.05em;font-family:'JetBrains Mono',monospace;font-size:12px;">
+        </div>
+        <button class="btn" id="profile-extend-btn" onclick="extendSubscription()" style="width:100%">Extend</button>
+      </div>
+
+      <!-- RIGHT: change password -->
+      <div class="modal-col">
+        <div class="modal-col-title">Change password</div>
+        <div class="field">
+          <label>Current password</label>
+          <input type="password" id="profile-current-password" autocomplete="current-password" placeholder="••••••••">
+        </div>
+        <div class="field">
+          <label>New password</label>
+          <input type="password" id="profile-new-password" autocomplete="new-password" placeholder="min 6 characters">
+        </div>
+        <div class="field">
+          <label>Confirm new password</label>
+          <input type="password" id="profile-new-password2" autocomplete="new-password" placeholder="repeat new password" onkeydown="if(event.key==='Enter') changePassword()">
+        </div>
+        <button class="btn" id="profile-password-btn" onclick="changePassword()" style="width:100%">Update password</button>
+      </div>
+
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeProfile()" style="width:100%">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+
+<script>
+let routes       = [];
+let toastTimer;
+let selectedPlan = 'residential';
+let cfgLocations = [];
+let cfgRegions   = [];
+
+const LOCATION_DEFAULT_REGION = { fr:'France', ny:'USA', pl:'Poland' };
+
+let userPlanType = 'both'; // 'both' or 'datacenter'
+
+async function init() {
+  try {
+    const res = await fetch('/api/me', { credentials: 'include' });
+    if (res.ok) {
+      const data = await res.json();
+      userPlanType = data.planType || 'both';
+      showPanel(data.username, data.role);
+    } else {
+      window.location.href = '/auth';
+    }
+  } catch { window.location.href = '/auth'; }
+}
+
+async function showPanel(username, role) {
+  document.getElementById('panel-page').style.display = 'block';
+  document.getElementById('topbar-username').textContent = username;
+  await Promise.all([loadConfig(), loadRoutes()]);
+  applyPlanRestrictions();
+}
+
+function applyPlanRestrictions() {
+  if (userPlanType === 'datacenter') {
+    // Hide residential option, force datacenter
+    const resiOpt = document.getElementById('plan-residential');
+    if (resiOpt) {
+      resiOpt.style.display = 'none';
+    }
+    selectPlan('datacenter');
+  }
+}
+
+
+const DC_REGIONS = [
+  { value: 'France',  label: 'France'  },
+  { value: 'USA',     label: 'USA'     },
+  { value: 'UK',      label: 'UK'      },
+  { value: 'Germany', label: 'Germany' },
+  { value: 'Poland',  label: 'Poland'  },
+  { value: 'Canada',  label: 'Canada'  },
+  { value: 'Australia',  label: 'Australia'  },
+];
+
+function populateProxyRegion(plan) {
+  const sel = document.getElementById('modal-proxy-region');
+  if (plan === 'datacenter') {
+    sel.innerHTML = DC_REGIONS.map(r => `<option value="${r.value}">${r.label}</option>`).join('');
+  } else {
+    sel.innerHTML = cfgRegions.map(r => `<option value="${r}">${r}</option>`).join('');
+  }
+}
+async function loadConfig() {
+  const res = await fetch('/api/config', { credentials: 'include' });
+  if (!res.ok) return;
+  const data = await res.json();
+  cfgLocations = data.locations;
+  cfgRegions   = data.proxyRegions;
+
+  const locSel = document.getElementById('modal-location');
+  locSel.innerHTML = cfgLocations.map(l => `<option value="${l.key}">${l.flag} ${l.label}</option>`).join('');
+
+  populateProxyRegion(selectedPlan);
+}
+
+async function doLogout() {
+  await fetch('/api/logout', { method: 'POST', credentials: 'include' });
+  location.reload();
+}
+
+async function loadRoutes() {
+  const res = await fetch('/api/routes', { credentials: 'include' });
+  if (!res.ok) return;
+  routes = await res.json();
+  renderRoutes();
+}
+
+function planBadge(plan) {
+  return plan === 'residential'
+    ? '<span class="badge badge-green">Residential</span>'
+    : '<span class="badge badge-yellow">Dedicated</span>';
+}
+
+function renderRoutes(newSub = null) {
+  const c = document.getElementById('routes-container');
+  document.getElementById('route-count').textContent = `(${routes.length})`;
+
+  if (routes.length === 0) {
+    c.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">⬡</div>
+      <p>No routes yet. Click Add Route to create your first proxy.</p>
+      <button class="add-btn" style="margin:0 auto" onclick="openModal()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Route
+      </button>
+    </div>`;
+    return;
+  }
+
+  c.innerHTML = `<div class="routes-wrap">
+    <div class="routes-table-scroll">
+    <table class="routes-table">
+      <thead>
+        <tr>
+          <th>Plan</th><th>Location</th><th>Region</th>
+          <th>Target Server</th><th>Your Address</th>
+          <th>Port</th><th>Created</th><th style="text-align:right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${routes.map(r => `
+        <tr id="row-${r.subdomain}" class="${r.subdomain === newSub ? 'route-new' : ''}">
+          <td>${planBadge(r.plan)}</td>
+          <td><span style="font-size:15px">${r.locationFlag}</span> <span class="cell-muted">${r.locationLabel}</span></td>
+          <td><span class="badge badge-purple">${r.proxyRegion}</span></td>
+          <td><span class="cell-muted" style="font-family:'JetBrains Mono',monospace;font-size:11px">${r.serverAddress || '-'}</span></td>
+          <td>
+            <div class="route-host">
+              <span class="route-dot"></span>
+              ${r.hostname}
+            </div>
+          </td>
+          <td><span class="badge badge-blue">${r.port}</span></td>
+          <td><span class="cell-muted">${fmtDate(r.createdAt)}</span></td>
+          <td>
+            <div class="row-actions">
+              <button class="copy-btn" id="copy-${r.subdomain}"
+                onclick="copyRoute('${r.hostname}','${r.port}','${r.subdomain}')">copy</button>
+              <button class="del-btn" onclick="deleteRoute('${r.subdomain}')">delete</button>
+            </div>
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+    </div>
+  </div>`;
+}
+
+async function deleteRoute(subdomain) {
+  const row = document.getElementById(`row-${subdomain}`);
+  if (row) row.style.opacity = '0.4';
+  try {
+    const res = await fetch(`/api/routes/${subdomain}`, { method: 'DELETE', credentials: 'include' });
+    if (!res.ok) throw new Error('Failed');
+    routes = routes.filter(r => r.subdomain !== subdomain);
+    renderRoutes();
+    showToast('Route deleted', 'success');
+  } catch (err) {
+    if (row) row.style.opacity = '1';
+    showToast('Error: ' + err.message, 'error');
+  }
+}
+
+function copyRoute(hostname, port, subdomain) {
+  navigator.clipboard.writeText(`${hostname}:${port}`).then(() => {
+    const btn = document.getElementById(`copy-${subdomain}`);
+    if (btn) { btn.textContent = 'copied!'; btn.classList.add('copied'); setTimeout(() => { btn.textContent = 'copy'; btn.classList.remove('copied'); }, 1500); }
+  });
+}
+
+function openModal() {
+  document.getElementById('modal-backdrop').classList.add('show');
+  document.getElementById('modal-server').value = '';
+  selectPlan(userPlanType === 'datacenter' ? 'datacenter' : 'residential');
+  const loc = document.getElementById('modal-location').value;
+  if (loc) onLocationChange(loc);
+  setTimeout(() => document.getElementById('modal-server').focus(), 50);
+}
+function closeModal() { document.getElementById('modal-backdrop').classList.remove('show'); }
+
+function onLocationChange(key) {
+  const def = LOCATION_DEFAULT_REGION[key];
+  if (!def) return;
+  const sel = document.getElementById('modal-proxy-region');
+  for (const opt of sel.options) { if (opt.value === def) { sel.value = def; break; } }
+}
+
+function selectPlan(plan) {
+  selectedPlan = plan;
+  document.getElementById('plan-residential').classList.toggle('active', plan === 'residential');
+  document.getElementById('plan-datacenter').classList.toggle('active', plan === 'datacenter');
+  populateProxyRegion(plan);
+}
+
+document.getElementById('modal-backdrop').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+document.getElementById('modal-server').addEventListener('keydown', e => { if (e.key === 'Enter') confirmGenerate(); });
+
+async function confirmGenerate() {
+  const serverAddress = document.getElementById('modal-server').value.trim();
+  const location      = document.getElementById('modal-location').value;
+  const proxyRegion   = document.getElementById('modal-proxy-region').value;
+  const experimental  = selectedPlan === 'datacenter';
+
+  if (!serverAddress) {
+    const el = document.getElementById('modal-server');
+    el.style.borderColor = 'var(--red)';
+    setTimeout(() => el.style.borderColor = '', 1000);
+    return;
+  }
+
+  const confirmBtn = document.getElementById('modal-confirm-btn');
+  const genBtn     = document.getElementById('gen-btn');
+  confirmBtn.disabled = genBtn.disabled = true;
+  confirmBtn.innerHTML = '<span class="spinner"></span>';
+
+  try {
+    const res = await fetch('/api/routes', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({
+        plan: selectedPlan, location,
+        proxyRegion,
+        serverAddress, experimental,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed');
+    routes.unshift(data);
+    closeModal();
+    renderRoutes(data.subdomain);
+    showToast(data.hostname + ':' + data.port, 'success');
+  } catch (err) {
+    showToast('Error: ' + err.message, 'error');
+  }
+
+  confirmBtn.disabled = genBtn.disabled = false;
+  confirmBtn.textContent = 'Confirm';
+}
+
+// Profile
+function openProfile() { document.getElementById('profile-backdrop').classList.add('show'); loadProfileData(); }
+function closeProfile() {
+  document.getElementById('profile-backdrop').classList.remove('show');
+  ['profile-current-password','profile-new-password','profile-new-password2'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+}
+
+async function loadProfileData() {
+  try {
+    const res  = await fetch('/api/me', { credentials: 'include' });
+    const data = await res.json();
+    document.getElementById('profile-username').textContent = data.username;
+    document.getElementById('profile-role').textContent     = data.role || 'customer';
+
+    const subEl   = document.getElementById('profile-sub-status');
+    const expEl   = document.getElementById('profile-sub-expires');
+    const barWrap = document.getElementById('profile-sub-bar-wrap');
+    const bar     = document.getElementById('profile-sub-bar');
+
+    if (!data.subscriptionExpires) {
+      subEl.innerHTML = '<span style="color:var(--muted)">No active subscription</span>';
+      expEl.textContent = ''; barWrap.style.display = 'none'; return;
+    }
+    const exp  = new Date(data.subscriptionExpires);
+    const diff = exp - new Date();
+    if (diff <= 0) {
+      subEl.innerHTML = '<span style="color:var(--red)">Expired</span>';
+      expEl.textContent = 'Expired on ' + exp.toLocaleDateString();
+      barWrap.style.display = 'none'; return;
+    }
+    const days  = Math.floor(diff / 86400000);
+    const hours = Math.floor((diff % 86400000) / 3600000);
+    const color = days <= 3 ? 'var(--red)' : days <= 7 ? 'var(--yellow)' : 'var(--green)';
+    subEl.innerHTML = `<span style="color:${color}">${days > 0 ? days+'d ' : ''}${hours}h remaining</span>`;
+    expEl.textContent = 'Expires ' + exp.toLocaleDateString('en-US', { month:'long', day:'numeric', year:'numeric' });
+    barWrap.style.display = 'block';
+    const total = Math.min(days * 86400000 + diff, 365 * 86400000);
+    bar.style.width = Math.min(100, (diff / total) * 100) + '%';
+    bar.style.background = days <= 3 ? 'linear-gradient(90deg,#f87171,#ff8c00)' : days <= 7 ? 'linear-gradient(90deg,#f59e0b,#f97316)' : 'linear-gradient(90deg,#2563eb,#10b981)';
+  } catch (_) {}
+}
+
+async function extendSubscription() {
+  const key = document.getElementById('profile-key').value.trim().toUpperCase();
+  const btn = document.getElementById('profile-extend-btn');
+  if (!key) { showToast('Enter a key', 'error'); return; }
+  btn.disabled = true; btn.textContent = 'Extending...';
+  try {
+    const res  = await fetch('/api/profile/extend', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      credentials: 'include', body: JSON.stringify({ key }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed');
+    document.getElementById('profile-key').value = '';
+    showToast('Subscription extended!', 'success');
+    loadProfileData();
+  } catch (err) { showToast('Error: ' + err.message, 'error'); }
+  btn.disabled = false; btn.textContent = 'Extend';
+}
+
+
+
+async function changePassword() {
+  const curEl = document.getElementById('profile-current-password');
+  const newEl = document.getElementById('profile-new-password');
+  const new2El = document.getElementById('profile-new-password2');
+  const btn   = document.getElementById('profile-password-btn');
+
+  const currentPassword = curEl.value;
+  const newPassword     = newEl.value;
+  const newPassword2    = new2El.value;
+
+  if (!currentPassword || !newPassword || !newPassword2) {
+    showToast('Fill in all password fields', 'error'); return;
+  }
+  if (newPassword.length < 6) {
+    showToast('New password must be at least 6 characters', 'error'); return;
+  }
+  if (newPassword !== newPassword2) {
+    showToast('New passwords do not match', 'error'); return;
+  }
+
+  btn.disabled = true; btn.textContent = 'Updating...';
+  try {
+    const res  = await fetch('/api/profile/change-password', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      credentials: 'include', body: JSON.stringify({ currentPassword, newPassword }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed');
+    curEl.value = ''; newEl.value = ''; new2El.value = '';
+    showToast('Password updated!', 'success');
+  } catch (err) { showToast('Error: ' + err.message, 'error'); }
+  btn.disabled = false; btn.textContent = 'Update password';
+}
+
+function fmtDate(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' })
+       + ' ' + d.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
+}
+
+function showToast(msg, type = 'success') {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.className = `toast ${type} show`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+init();
+</script>
+</body>
+</html>

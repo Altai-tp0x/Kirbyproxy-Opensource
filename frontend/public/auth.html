@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenSource Proxy · Login</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- Cloudflare Turnstile, explicit render mode -->
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit" async defer></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:      #09090b; /* Zinc 950 */
+  --bg2:     #121214; /* Zinc 900 */
+  --bg3:     #18181b; /* Zinc 850 */
+  --accent:  #2563eb; /* Cobalt Blue */
+  --accent2: #60a5fa;
+  --green:   #10b981; /* Emerald 500 */
+  --text:    #fafafa; /* Zinc 50 */
+  --muted:   #a1a1aa; /* Zinc 400 */
+  --border:  #27272a; /* Zinc 800 */
+  --border2: #3f3f46; /* Zinc 700 */
+  --err:     #f87171; /* Red 400 */
+}
+
+html, body { height: 100%; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.card {
+  width: 420px;
+  max-width: 100%;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 40px 36px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+}
+
+@media (max-width: 480px) {
+  .card { padding: 28px 22px; }
+  .cf-turnstile { transform: scale(0.9); }
+}
+
+.logo {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px; font-weight: 600;
+  margin-bottom: 2px;
+  color: var(--text);
+}
+.logo em { color: var(--muted); font-style: normal; font-weight: 400; }
+
+.logo-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: var(--muted);
+  letter-spacing: 0.05em;
+  margin-bottom: 32px;
+}
+
+.tabs {
+  display: flex; gap: 4px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 28px;
+}
+.tab {
+  flex: 1; padding: 10px;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px; font-weight: 500;
+  color: var(--muted);
+  background: none; border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.tab.active { color: #fff; border-bottom-color: var(--accent); }
+.tab:hover:not(.active) { color: var(--text); }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+.field { margin-bottom: 18px; }
+
+.field label {
+  display: block;
+  font-size: 11px; font-weight: 500;
+  color: var(--muted);
+  margin-bottom: 6px; letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.field input {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.field input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+}
+.field input::placeholder { color: var(--border2); }
+
+/* Turnstile wrapper */
+.captcha-wrap {
+  margin-bottom: 18px;
+  display: flex;
+  justify-content: center;
+}
+.cf-turnstile { transform-origin: left center; }
+
+.btn-login {
+  width: 100%; padding: 11px;
+  margin-top: 6px;
+  background: var(--accent); color: #fff;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px; font-weight: 600;
+  border: none; border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+.btn-login:hover { background: #3b82f6; transform: translateY(-1px); }
+.btn-login:active { transform: none; }
+.btn-login:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.msg {
+  display: none; margin-top: 14px;
+  padding: 10px 14px;
+  font-size: 13px; border-radius: 6px;
+}
+.msg.show { display: block; }
+.msg.err {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  color: var(--err);
+}
+.msg.ok {
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  color: var(--green);
+}
+
+/* Email verification screen */
+.verify-screen {
+  display: none;
+  text-align: center;
+  padding: 8px 0;
+}
+.verify-screen.show { display: block; }
+.verify-icon-svg {
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--accent2); margin-bottom: 16px;
+}
+.verify-title { font-size: 16px; font-weight: 600; color: #fff; margin-bottom: 8px; }
+.verify-desc { font-size: 13px; color: var(--muted); line-height: 1.65; margin-bottom: 24px; }
+.verify-email-hint {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: var(--accent2);
+  background: rgba(37, 99, 235, 0.1);
+  border: 1px solid rgba(37, 99, 235, 0.2);
+  padding: 6px 14px; border-radius: 5px;
+  display: inline-block; margin-bottom: 24px;
+}
+.verify-field { margin-bottom: 14px; }
+.verify-field input {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 18px; font-weight: 600;
+  padding: 12px 14px;
+  border-radius: 6px;
+  outline: none;
+  text-align: center;
+  letter-spacing: 0.2em;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.verify-field input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+}
+.resend-link {
+  font-size: 12px; color: var(--muted);
+  background: none; border: none; cursor: pointer;
+  text-decoration: underline; margin-top: 8px;
+}
+.resend-link:hover { color: var(--text); }
+
+.back-link {
+  display: block; text-align: center;
+  margin-top: 24px;
+  font-size: 12px; color: var(--muted);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+.back-link:hover { color: var(--text); }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner {
+  display: inline-block;
+  width: 13px; height: 13px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff; border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+  vertical-align: middle;
+}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="logo"><em>OpenSource</em>Proxy</div>
+  <div class="logo-sub">dashboard access</div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('login')">Login</button>
+    <button class="tab" onclick="switchTab('register')">Register</button>
+  </div>
+
+  <!-- LOGIN -->
+  <div class="tab-panel active" id="tab-login">
+    <div id="login-form">
+      <div class="field">
+        <label>Username or Email</label>
+        <input type="text" id="username" autocomplete="username" spellcheck="false" autofocus placeholder="your username or email">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="password" autocomplete="current-password" placeholder="••••••••">
+      </div>
+      <div class="captcha-wrap">
+        <div id="turnstile-login"></div>
+      </div>
+      <button class="btn-login" id="login-btn" onclick="doLogin()">Sign in</button>
+      <div class="msg err" id="login-err">Invalid username or password.</div>
+      <button class="resend-link" style="display:block;margin:14px auto 0;" onclick="switchTab('forgot')">Forgot password?</button>
+    </div>
+
+    <!-- Email verify overlay (new IP) -->
+    <div class="verify-screen" id="verify-screen">
+      <div class="verify-icon-svg">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      </div>
+      <div class="verify-title">Check your inbox</div>
+      <div class="verify-desc">
+        We detected a new IP address. A 6-digit code has been sent to your email.<br>
+        Enter it below to confirm this session.
+      </div>
+      <div class="verify-email-hint" id="verify-email-hint">check your inbox</div>
+      <div class="verify-field">
+        <input type="text" id="verify-code" maxlength="6" placeholder="000000"
+          oninput="this.value=this.value.replace(/\D/g,'')"
+          onkeydown="if(event.key==='Enter') doVerify()">
+      </div>
+      <button class="btn-login" id="verify-btn" onclick="doVerify()">Confirm session</button>
+      <div class="msg err" id="verify-err"></div>
+      <br>
+      <button class="resend-link" onclick="doResend()">Resend code</button>
+    </div>
+  </div>
+
+  <!-- REGISTER -->
+  <div class="tab-panel" id="tab-register">
+    <div class="field">
+      <label>License key</label>
+      <input type="text" id="reg-key" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"
+        style="text-transform:uppercase;letter-spacing:0.05em;font-family:'JetBrains Mono',monospace;font-size:12px;">
+    </div>
+    <div class="field">
+      <label>Username</label>
+      <input type="text" id="reg-username" spellcheck="false" placeholder="pick a username">
+    </div>
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="reg-email" placeholder="you@example.com">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="reg-password" placeholder="min 6 characters">
+    </div>
+    <div class="captcha-wrap">
+      <div id="turnstile-register"></div>
+    </div>
+    <button class="btn-login" id="reg-btn" onclick="doRegister()">Create account</button>
+    <div class="msg err" id="reg-err"></div>
+    <div class="msg ok" id="reg-ok"></div>
+  </div>
+
+  <!-- FORGOT PASSWORD -->
+  <div class="tab-panel" id="tab-forgot">
+    <div class="verify-icon-svg" style="display:flex; justify-content:center;">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+    </div>
+    <div class="verify-title" style="text-align:center;">Reset your password</div>
+    <div class="verify-desc" style="text-align:center;">
+      Enter the email on your account and we'll send you a link to set a new password.
+    </div>
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="forgot-email" placeholder="you@example.com">
+    </div>
+    <button class="btn-login" id="forgot-btn" onclick="doForgot()">Send reset link</button>
+    <div class="msg err" id="forgot-err"></div>
+    <div class="msg ok" id="forgot-ok"></div>
+    <button class="resend-link" style="display:block;margin:14px auto 0;" onclick="switchTab('login')">← Back to sign in</button>
+  </div>
+
+  <!-- RESET PASSWORD (from emailed link) -->
+  <div class="tab-panel" id="tab-reset">
+    <div class="verify-icon-svg" style="display:flex; justify-content:center;">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    </div>
+    <div class="verify-title" style="text-align:center;">Choose a new password</div>
+    <div class="verify-desc" style="text-align:center;">
+      Enter a new password for your account below.
+    </div>
+    <div class="field">
+      <label>New password</label>
+      <input type="password" id="reset-password" placeholder="min 6 characters">
+    </div>
+    <div class="field">
+      <label>Confirm password</label>
+      <input type="password" id="reset-password2" placeholder="repeat password" onkeydown="if(event.key==='Enter') doReset()">
+    </div>
+    <button class="btn-login" id="reset-btn" onclick="doReset()">Set new password</button>
+    <div class="msg err" id="reset-err"></div>
+    <div class="msg ok" id="reset-ok"></div>
+  </div>
+
+  <a href="/" class="back-link">← Back to home</a>
+</div>
+
+<script>
+const DASHBOARD = '/dashboard';
+let _pendingToken = null;
+let _resetToken = null;
+let _loginWidgetId  = null;
+let _regWidgetId    = null;
+const SITEKEY = __TURNSTILE_SITE_KEY__;
+
+// Called by Turnstile once the API script has loaded
+function onTurnstileLoad() {
+  if (!SITEKEY || !window.turnstile) return;
+  _loginWidgetId = window.turnstile.render('#turnstile-login', {
+    sitekey: SITEKEY, theme: 'dark',
+  });
+  _regWidgetId = window.turnstile.render('#turnstile-register', {
+    sitekey: SITEKEY, theme: 'dark',
+  });
+}
+
+function switchTab(tab) {
+  const showTabs = (tab === 'login' || tab === 'register');
+  document.querySelector('.tabs').style.display = showTabs ? 'flex' : 'none';
+  document.querySelectorAll('.tab').forEach((t, i) =>
+    t.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'register')));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  const panel = document.getElementById('tab-' + tab);
+  if (panel) panel.classList.add('active');
+}
+
+function getTurnstileToken(widgetId) {
+  if (widgetId === null || !window.turnstile) return null;
+  return window.turnstile.getResponse(widgetId) || null;
+}
+
+async function doLogin() {
+  const btn      = document.getElementById('login-btn');
+  const errEl    = document.getElementById('login-err');
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value;
+  const cfToken  = getTurnstileToken(_loginWidgetId);
+
+  errEl.classList.remove('show');
+  if (!username || !password) return;
+  if (SITEKEY && !cfToken) {
+    errEl.textContent = 'Please complete the CAPTCHA.';
+    errEl.classList.add('show'); return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>';
+
+  try {
+    const res  = await fetch('/api/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ username, password, cfToken }),
+    });
+
+    let data;
+    try {
+      data = await res.json();
+    } catch (_) {
+      data = { error: res.status === 403 ? 'Access forbidden (403). Check Cloudflare / Firewall settings.' : `HTTP error ${res.status}` };
+    }
+
+    if (res.ok && data.newIp) {
+      _pendingToken = data.verifyToken;
+      document.getElementById('login-form').style.display = 'none';
+      document.getElementById('verify-screen').classList.add('show');
+      if (data.emailHint) document.getElementById('verify-email-hint').textContent = data.emailHint;
+      return;
+    }
+    if (res.ok) { window.location.href = DASHBOARD; return; }
+    errEl.textContent = data.error || 'Invalid username or password.';
+    errEl.classList.add('show');
+    if (window.turnstile && _loginWidgetId !== null) window.turnstile.reset(_loginWidgetId);
+  } catch (_) {
+    errEl.textContent = 'Connection error. Try again.';
+    errEl.classList.add('show');
+  }
+  btn.disabled = false;
+  btn.textContent = 'Sign in';
+}
+
+async function doVerify() {
+  const btn   = document.getElementById('verify-btn');
+  const errEl = document.getElementById('verify-err');
+  const code  = document.getElementById('verify-code').value.trim();
+
+  errEl.classList.remove('show');
+  if (!code || code.length !== 6) {
+    errEl.textContent = 'Enter the 6-digit code.';
+    errEl.classList.add('show'); return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>';
+
+  try {
+    const res  = await fetch('/api/verify-ip', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ token: _pendingToken, code }),
+    });
+    const data = await res.json();
+    if (res.ok) { window.location.href = DASHBOARD; return; }
+    errEl.textContent = data.error || 'Invalid code.';
+    errEl.classList.add('show');
+  } catch {
+    errEl.textContent = 'Connection error.';
+    errEl.classList.add('show');
+  }
+  btn.disabled = false;
+  btn.textContent = 'Confirm session';
+}
+
+async function doResend() {
+  if (!_pendingToken) return;
+  await fetch('/api/verify-ip/resend', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token: _pendingToken }),
+  });
+  const errEl = document.getElementById('verify-err');
+  errEl.textContent = 'Code resent.';
+  errEl.style.color = '#10b981';
+  errEl.classList.add('show');
+  setTimeout(() => { errEl.classList.remove('show'); errEl.style.color = ''; }, 3000);
+}
+
+async function doRegister() {
+  const btn      = document.getElementById('reg-btn');
+  const errEl    = document.getElementById('reg-err');
+  const okEl     = document.getElementById('reg-ok');
+  const key      = document.getElementById('reg-key').value.trim().toUpperCase();
+  const username = document.getElementById('reg-username').value.trim();
+  const email    = document.getElementById('reg-email').value.trim();
+  const password = document.getElementById('reg-password').value;
+  const cfToken  = getTurnstileToken(_regWidgetId);
+
+  errEl.classList.remove('show');
+  okEl.classList.remove('show');
+
+  if (!key || !username || !email || !password) {
+    errEl.textContent = 'All fields are required.';
+    errEl.classList.add('show'); return;
+  }
+  if (SITEKEY && !cfToken) {
+    errEl.textContent = 'Please complete the CAPTCHA.';
+    errEl.classList.add('show'); return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>';
+
+  try {
+    const res  = await fetch('/api/register', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ key, username, email, password, cfToken }),
+    });
+    let data;
+    try {
+      data = await res.json();
+    } catch (_) {
+      data = { error: res.status === 403 ? 'Access forbidden (403). Check Cloudflare / Firewall settings.' : `HTTP error ${res.status}` };
+    }
+    if (!res.ok) throw new Error(data.error || 'Registration failed');
+    okEl.textContent = 'Account created! Check your email for a welcome message. You can now sign in.';
+    okEl.classList.add('show');
+    ['reg-key','reg-username','reg-email','reg-password'].forEach(id => document.getElementById(id).value = '');
+    if (window.turnstile && _regWidgetId !== null) window.turnstile.reset(_regWidgetId);
+    setTimeout(() => switchTab('login'), 2500);
+  } catch (err) {
+    errEl.textContent = err.message;
+    errEl.classList.add('show');
+    if (window.turnstile && _regWidgetId !== null) window.turnstile.reset(_regWidgetId);
+  }
+  btn.disabled = false;
+  btn.textContent = 'Create account';
+}
+
+async function doForgot() {
+  const btn   = document.getElementById('forgot-btn');
+  const errEl = document.getElementById('forgot-err');
+  const okEl  = document.getElementById('forgot-ok');
+  const email = document.getElementById('forgot-email').value.trim();
+
+  errEl.classList.remove('show');
+  okEl.classList.remove('show');
+
+  if (!email) {
+    errEl.textContent = 'Enter your email address.';
+    errEl.classList.add('show'); return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>';
+
+  try {
+    const res  = await fetch('/api/forgot-password', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Something went wrong.');
+    okEl.textContent = 'If an account exists for that email, a reset link is on its way.';
+    okEl.classList.add('show');
+    document.getElementById('forgot-email').value = '';
+  } catch (err) {
+    errEl.textContent = err.message;
+    errEl.classList.add('show');
+  }
+  btn.disabled = false;
+  btn.textContent = 'Send reset link';
+}
+
+async function doReset() {
+  const btn    = document.getElementById('reset-btn');
+  const errEl  = document.getElementById('reset-err');
+  const okEl   = document.getElementById('reset-ok');
+  const pass   = document.getElementById('reset-password').value;
+  const pass2  = document.getElementById('reset-password2').value;
+
+  errEl.classList.remove('show');
+  okEl.classList.remove('show');
+
+  if (!pass || pass.length < 6) {
+    errEl.textContent = 'Password must be at least 6 characters.';
+    errEl.classList.add('show'); return;
+  }
+  if (pass !== pass2) {
+    errEl.textContent = 'Passwords do not match.';
+    errEl.classList.add('show'); return;
+  }
+  if (!_resetToken) {
+    errEl.textContent = 'Missing or invalid reset link.';
+    errEl.classList.add('show'); return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>';
+
+  try {
+    const res  = await fetch('/api/reset-password', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: _resetToken, password: pass }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Could not reset password.');
+    okEl.textContent = 'Password updated! Redirecting to sign in…';
+    okEl.classList.add('show');
+    document.getElementById('reset-password').value = '';
+    document.getElementById('reset-password2').value = '';
+    setTimeout(() => {
+      window.history.replaceState({}, '', '/auth');
+      switchTab('login');
+    }, 2000);
+  } catch (err) {
+    errEl.textContent = err.message;
+    errEl.classList.add('show');
+  }
+  btn.disabled = false;
+  btn.textContent = 'Set new password';
+}
+
+['username','password'].forEach(id => {
+  document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+});
+
+const _urlParams = new URLSearchParams(window.location.search);
+if (_urlParams.get('reset')) {
+  _resetToken = _urlParams.get('reset');
+  switchTab('reset');
+} else {
+  fetch('/api/me', { credentials: 'include' }).then(r => { if (r.ok) window.location.href = DASHBOARD; });
+}
+</script>
+</body>
+</html>

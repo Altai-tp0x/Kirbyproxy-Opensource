@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terms of Service · OpenSource Proxy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #09090b; --bg2: #121214; --bg3: #18181b;
+  --accent: #2563eb; --accent2: #60a5fa;
+  --text: #fafafa; --muted: #a1a1aa;
+  --border: #27272a; --border2: #3f3f46;
+}
+body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; font-size: 15px; line-height: 1.7; }
+nav {
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 48px; height: 58px;
+  background: rgba(10,10,15,0.95);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+}
+.nav-logo { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 500; color: var(--text); text-decoration: none; }
+.nav-logo em { color: var(--accent2); font-style: normal; }
+.nav-link { font-size: 13px; color: var(--muted); text-decoration: none; padding: 6px 14px; border-radius: 6px; transition: color 0.15s; }
+.nav-link:hover { color: var(--text); }
+
+.content { max-width: 720px; margin: 0 auto; padding: 64px 24px 80px; }
+.eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 12px; }
+h1 { font-size: 36px; font-weight: 700; color: #fff; letter-spacing: -0.02em; margin-bottom: 8px; }
+.meta { font-size: 13px; color: var(--muted); margin-bottom: 48px; font-family: 'JetBrains Mono', monospace; }
+
+h2 { font-size: 17px; font-weight: 600; color: #fff; margin: 36px 0 12px; }
+p { color: #a1a1aa; margin-bottom: 14px; }
+ul { color: #a1a1aa; padding-left: 20px; margin-bottom: 14px; }
+ul li { margin-bottom: 6px; }
+strong { color: var(--text); }
+
+.highlight {
+  background: rgba(37,99,235,0.08); border: 1px solid rgba(37,99,235,0.2);
+  border-radius: 6px; padding: 14px 18px; margin: 20px 0;
+  font-size: 14px; color: var(--accent2);
+}
+
+@media (max-width: 560px) {
+  nav { padding: 0 16px; height: 52px; }
+  .content { padding: 40px 18px 56px; }
+  h1 { font-size: 28px; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="/" class="nav-logo"><em>OpenSource</em>Proxy</a>
+  <a href="/" class="nav-link">← Back to home</a>
+</nav>
+
+<div class="content">
+  <div class="eyebrow">// Legal</div>
+  <h1>Terms of Service</h1>
+  <div class="meta">Last updated: June 2026</div>
+
+  <div class="highlight">
+    OpenSource Proxy is a tool built exclusively for Minecraft. By using this service, you agree to the terms below.
+  </div>
+
+  <h2>1. Acceptance</h2>
+  <p>By accessing or using OpenSource Proxy, you confirm that you have read, understood, and agree to these Terms of Service. If you do not agree, do not use the service.</p>
+
+  <h2>2. Permitted use</h2>
+  <p>OpenSource Proxy is designed solely for routing Minecraft game traffic through residential and datacenter proxies. Permitted uses include:</p>
+  <ul>
+    <li>Connecting to Minecraft servers through a OpenSource Proxy gateway</li>
+    <li>Using the dashboard to create and manage routes</li>
+    <li>Sharing your license key with a single person</li>
+  </ul>
+
+  <h2>3. Prohibited use</h2>
+  <p>You may not use OpenSource Proxy for:</p>
+  <ul>
+    <li>Any traffic other than Minecraft</li>
+    <li>Distributing, reselling, or sharing your account credentials publicly</li>
+    <li>Attempting to abuse, overload, or exploit the proxy infrastructure</li>
+    <li>Any illegal activity under the laws of France, Germany, the United States, Poland, or your country of residence</li>
+  </ul>
+
+  <h2>4. Account & license keys</h2>
+  <p>Each license key grants access to one account. Keys are non-transferable. We reserve the right to revoke access at any time if we determine misuse, without refund.</p>
+  <p>You are responsible for keeping your credentials secure. Do not share your password.</p>
+
+  <h2>5. Service availability</h2>
+  <p>OpenSource Proxy is provided "as is." We do not guarantee uptime, latency, or that specific Minecraft servers will be reachable through our proxies. Proxy IPs may be banned by Minecraft servers at any time; this is outside our control.</p>
+
+  <h2>6. Data & privacy</h2>
+  <p>We store the minimum data necessary to operate the service: your username, hashed password, email address, and the routes you create. We do not sell your data to third parties.</p>
+  <p>Login events are logged for security purposes (IP address, timestamp). Logs are retained for 30 days.</p>
+
+  <h2>7. Modifications</h2>
+  <p>We may update these terms at any time. Continued use of the service after changes constitutes acceptance of the new terms.</p>
+
+  <h2>8. Termination</h2>
+  <p>We reserve the right to suspend or terminate any account, with or without notice, if we determine the account is being used in violation of these terms.</p>
+
+  <h2>9. Limitation of liability</h2>
+  <p>OpenSource Proxy and its operators are not liable for any damages arising from use of the service, including bans on Minecraft servers, data loss, or service interruptions.</p>
+
+  <h2>10. Contact</h2>
+  <p>For questions about these terms, contact us at <strong>support@example.com</strong>.</p>
+</div>
+
+</body>
+</html>
