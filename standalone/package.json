@@ -1,0 +1,13 @@
+{
+  "name": "opensource-proxy-standalone",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Standalone no-domain Node.js CLI gateway for OpenSource Proxy",
+  "main": "cli.js",
+  "scripts": {
+    "start": "node cli.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

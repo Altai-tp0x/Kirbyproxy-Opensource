@@ -48,6 +48,12 @@ Mid tier:
 - [OP.WTF](https://op.wtf/) — slower and sometimes unreliable (last tested around 4 months ago). It is a reseller of [ProxyRise](https://proxyrise.com/). OP.WTF was also found advertising in a botnet/C2 channel.
 - [ProxyRise](https://proxyrise.com/) — listed in the mid tier based on the same provider relationship noted above.
 
+## Standalone no-domain mode (UNTESTED)
+
+If you do not want to use a domain, Cloudflare, or the web panel, use the `standalone/` folder. It runs a Node.js CLI and the proxy gateway in one process. You create routes from the terminal and Minecraft clients connect directly to `YOUR_SERVER_IP:<port>` — no website or DNS record is needed.
+
+See [standalone/README.md](standalone/README.md). **This mode is UNTESTED.**
+
 ## Installation
 
 ```bash
@@ -235,4 +241,10 @@ gateway-fr/
   src/              # SOCKS5 connector, proxy pool, Minecraft packet/session handling
   index.js          # gateway entry point
   package.json
+standalone/         # no-domain CLI + gateway (UNTESTED)
+  cli.js            # interactive .create/.list/.delete CLI
+  gateway.js        # route persistence and port listeners
+  src/              # standalone gateway modules
+  package.json
+  README.md
 ```
